@@ -3,7 +3,7 @@
 ## 1.6.0
 - **Works together with the Fortnite Chest Counter desktop app.** When both run, the app keeps the data: the keys count straight into the app and show the app's numbers, the stats page and OBS overlay stay on the usual address (served by the app), and keyboard hotkeys are read only once (by the app), so nothing counts twice. When the app closes, the plugin takes over again with the same data. Chests counted with only the plugin running are handed to the app the next time it starts; if both sides changed, the app asks which data to keep and saves the other one as a backup.
 - Only 127.0.0.1 is used for this; nothing leaves the computer.
-- New treasure drop sounds (Pixabay, see LEGAL.md): one for pickaxe / back bling, vehicle and gold outfit, one for the small treasures, a fanfare for the token.
+- New treasure drop sounds (Pixabay, see LEGAL.md): one for pickaxe / back bling, vehicle and gold outfit, one for the small treasures, a victory bell fanfare for the token.
 - Excel export (games, days and treasures in one .xlsx) on the Export & backup tab.
 - Game notes and own seasons on the stats page.
 

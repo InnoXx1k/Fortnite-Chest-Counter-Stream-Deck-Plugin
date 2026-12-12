@@ -51,4 +51,4 @@ For legal questions, email **innoxgamescz@gmail.com** or open an issue at <https
 
 ## Sounds
 
-The treasure drop sounds are from [Pixabay](https://pixabay.com/) and are used under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free to use, no attribution required): "Successful Accepted Reward" by tithuh (pickaxe / back bling, vehicle, gold outfit), "Game Bonus" by Universfield (gizmo, Jam Track, loading screen) and "Victory Fanfare" by Universfield (token). They were trimmed and levelled. All other sounds are generated in code.
+The treasure drop sounds are from [Pixabay](https://pixabay.com/) and are used under the [Pixabay Content License](https://pixabay.com/service/license-summary/) (free to use, no attribution required): "Successful Accepted Reward" by tithuh (pickaxe / back bling, vehicle, gold outfit), "Game Bonus" by Universfield (gizmo, Jam Track, loading screen) and "Victory Bell Success Fanfare" by emand_edroff (token). They were trimmed and levelled. All other sounds are generated in code.
