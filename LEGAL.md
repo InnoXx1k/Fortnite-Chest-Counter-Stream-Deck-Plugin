@@ -47,4 +47,4 @@ The Koffi license text is included with the plugin in `bin/koffi/LICENSE.txt`.
 
 ## Contact
 
-For legal questions, email **innoxgamescz@gmail.com** or open an issue at <https://github.com/InnoXx1k/Fortnite-Chest-Counter/issues>.
+For legal questions, email **innoxgamescz@gmail.com** or open an issue at <https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin/issues>.

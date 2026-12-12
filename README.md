@@ -1,13 +1,18 @@
 # Fortnite Chest Counter for Stream Deck
 
+![Fortnite Chest Counter for Stream Deck](docs/images/00-thumbnail.jpg)
+
 Count every chest you open with one tap on your Stream Deck, log rare treasure drops, and see your stats on a local dashboard, an OBS overlay and (optionally) in your Twitch chat.
 
-Project page: <https://github.com/InnoXx1k/Fortnite-Chest-Counter> · Author: [InnoXx1k](https://github.com/InnoXx1k)
+Project page: <https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin> · Author: [InnoXx1k](https://github.com/InnoXx1k)
+
+No Stream Deck? There is also a standalone Windows app: **[Fortnite Chest Counter desktop app](https://github.com/InnoXx1k/Fortnite-Chest-Counter-App)**.
 
 > Unofficial fan project. Not affiliated with, endorsed, sponsored or approved by Epic Games, Inc. See [LEGAL.md](LEGAL.md).
 
 **Requirements:** Windows 10 or later, Stream Deck software 7.1 or later. macOS is not supported.
 
+- [Screenshots](#screenshots)
 - [Install](#install)
 - [The keys](#the-keys)
 - [Keyboard hotkeys](#keyboard-hotkeys)
@@ -20,9 +25,18 @@ Project page: <https://github.com/InnoXx1k/Fortnite-Chest-Counter> · Author: [I
 - [Support](#support)
 - [Building from source](#building-from-source)
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Keys](docs/images/01-keys.jpg) | ![Stats page](docs/images/02-dashboard.jpg) |
+| ![Records and milestones](docs/images/03-records.jpg) | ![Treasures](docs/images/04-treasures.jpg) |
+| ![Wrapped](docs/images/05-wrapped.jpg) | ![OBS overlay](docs/images/06-overlay.jpg) |
+| ![Twitch chat](docs/images/07-twitch.jpg) | |
+
 ## Install
 
-1. Install it from the Elgato Marketplace, or download `com.fonko.chestcounter.streamDeckPlugin` from the [Releases](https://github.com/InnoXx1k/Fortnite-Chest-Counter/releases) page and double-click it.
+1. Install it from the Elgato Marketplace, or download `com.fonko.chestcounter.streamDeckPlugin` from the [Releases](https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin/releases) page and double-click it.
 2. Stream Deck opens and installs the plugin. You find its actions in the **Fortnite Chest Counter** category.
 3. Drag the keys you want onto your Stream Deck.
 
@@ -163,7 +177,7 @@ Your Twitch sign-in is never included in a backup.
 
 ## Support
 
-Found a bug or have an idea? Open an issue: <https://github.com/InnoXx1k/Fortnite-Chest-Counter/issues>, or email **innoxgamescz@gmail.com**. Please include your Windows version, Stream Deck version and plugin version, and what you did before the problem happened.
+Found a bug or have an idea? Open an issue: <https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin/issues>, or email **innoxgamescz@gmail.com**. Please include your Windows version, Stream Deck version and plugin version, and what you did before the problem happened.
 
 ## Building from source
 

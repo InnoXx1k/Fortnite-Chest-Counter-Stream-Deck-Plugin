@@ -1,8 +1,8 @@
 # Contributing and maintenance
 
-- Repository: https://github.com/InnoXx1k/Fortnite-Chest-Counter
+- Repository: https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin
 - Maintainer (GitHub): InnoXx1k
-- Bug reports and ideas: https://github.com/InnoXx1k/Fortnite-Chest-Counter/issues
+- Bug reports and ideas: https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin/issues
 - Support email: innoxgamescz@gmail.com
 
 ## Releasing an update

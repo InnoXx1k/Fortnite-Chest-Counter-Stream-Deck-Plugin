@@ -56,4 +56,4 @@ If this policy changes, the new version will be published here with a new date.
 
 ## Contact
 
-Questions? Email **innoxgamescz@gmail.com** or open an issue at <https://github.com/InnoXx1k/Fortnite-Chest-Counter/issues>.
+Questions? Email **innoxgamescz@gmail.com** or open an issue at <https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin/issues>.
