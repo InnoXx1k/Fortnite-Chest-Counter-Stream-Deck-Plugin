@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<defs><mask id="m-counter"><rect width="40" height="40" fill="#fff"/>
+<rect x="3" y="18.2" width="27" height="2.6" fill="#000"/><rect x="14" y="15.5" width="5.5" height="7.5" rx="1.5" fill="#000"/>
+<circle cx="31" cy="30" r="9.6" fill="#000"/></mask></defs>
+<g mask="url(#m-counter)" fill="#FFFFFF">
+<path d="M3 18V14.8C3 10 7 7 11.8 7h9.4C26 7 30 10 30 14.8V18Z"/>
+<path d="M3 21h27v12.2A2.2 2.2 0 0 1 27.8 35.4H5.2A2.2 2.2 0 0 1 3 33.2Z"/></g>
+<rect x="15.5" y="17.4" width="2.5" height="4.2" rx="1.1" fill="#FFFFFF"/>
+<mask id="p-counter"><rect width="40" height="40" fill="#fff"/><path d="M31 25.8v8.4M26.8 30h8.4" stroke="#000" stroke-width="2.6" stroke-linecap="round"/></mask>
+<circle cx="31" cy="30" r="7.6" fill="#FFFFFF" mask="url(#p-counter)"/>
+</svg>

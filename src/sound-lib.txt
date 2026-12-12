@@ -1,0 +1,144 @@
+/* Chest Counter sounds, shared by the dashboard and the OBS overlay. Web Audio only, no files.
+   CCSound.play(id) plays one effect at the set volume; every effect is levelled to about the same loudness.
+   ids: tick, minus, drop, rare, fanfare, vehicle, gold, token */
+var CCSound=(function(){
+  var actx=null,useC=null,cur=null,vol=.5;
+  function ac(){if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C()}if(actx.state==="suspended")actx.resume();return actx}
+  function DEST(c){return cur||c.destination}
+  function tone(f,t0,dur,type,v,slide){var c=useC,o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,c.currentTime+t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+t0+dur);
+    g.gain.setValueAtTime(0.0001,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(v||0.12,c.currentTime+t0+0.012);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+dur);o.connect(g);g.connect(DEST(c));o.start(c.currentTime+t0);o.stop(c.currentTime+t0+dur+0.05)}
+  var SND={
+    tick:function(){tone(1046,0,.07,"triangle",.09);tone(1568,.035,.06,"sine",.05)},
+    minus:function(){tone(520,0,.08,"triangle",.07,380)},
+    drop:function(){[784,988,1318].forEach(function(f,i){tone(f,i*.08,.28,"triangle",.1)})},
+    rare:function(){[523,659,784,1046,1318,1568].forEach(function(f,i){tone(f,i*.09,.5,"triangle",.11);tone(f*2,i*.09+.02,.3,"sine",.03)});tone(2093,.6,1.2,"sine",.06);for(var i=0;i<10;i++)tone(2600+Math.random()*1800,.7+i*.07,.15,"sine",.025)},
+    fanfare:function(){[[523,0],[523,.12],[523,.24],[659,.36],[784,.6]].forEach(function(x){tone(x[0],x[1],x[1]===.6?.7:.13,"square",.045);tone(x[0],x[1],x[1]===.6?.7:.13,"triangle",.08)});tone(1046,.6,.8,"sine",.05)}
+  };
+  /* big sounds for the three rarest treasures: vehicle < gold outfit < token */
+var BIG=(function(getC){
+  function out(c){ // master with a short echo so the big ones feel like a hall (one per played sound)
+    if(out.n&&out.c===c&&out.d===DEST(c))return out.n;
+    var m=c.createGain();m.gain.value=.55;var d=c.createDelay(1);d.delayTime.value=.23;var fb=c.createGain();fb.gain.value=.28;var lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;
+    var lim=c.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;var post=c.createGain();post.gain.value=.72;lim.connect(post);post.connect(DEST(c));
+    m.connect(lim);m.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(lim);out.n=m;out.c=c;out.d=DEST(c);return m;
+  }
+  function env(c,g,t,a,v,dur){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+Math.max(a,dur*.6));g.gain.exponentialRampToValueAtTime(0.0001,t+dur)}
+  function osc(c,type,f,t,dur,v,a,to,det){var o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);if(det)o.detune.value=det;env(c,g,t,a||.01,v,dur);o.connect(g);g.connect(out(c));o.start(t);o.stop(t+dur+.05);return o}
+  // brass: two detuned saws through a lowpass that opens up
+  function brass(c,f,t,dur,v){var g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.Q.value=2;lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(Math.min(6000,f*6),t+.08);lp.frequency.exponentialRampToValueAtTime(f*2.5,t+dur);
+    env(c,g,t,.04,v,dur);g.connect(lp);lp.connect(out(c));[-9,9].forEach(function(dt){var o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+dur+.05)})}
+  function noise(c,t,dur,v,f0,f1,q){var n=c.sampleRate*dur|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+    var s=c.createBufferSource();s.buffer=b;var bp=c.createBiquadFilter();bp.type="bandpass";bp.Q.value=q||1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);var g=c.createGain();env(c,g,t,dur*.6,v,dur);s.connect(bp);bp.connect(g);g.connect(out(c));s.start(t);s.stop(t+dur)}
+  function boom(c,t,v,f){osc(c,"sine",f||110,t,1.1,v,.005,32)}
+  function ping(c,f,t,v){osc(c,"triangle",f,t,.35,v,.003);osc(c,"sine",f*2.01,t,.2,v*.4,.003)}
+  function chord(c,fs,t,dur,v){fs.forEach(function(f){brass(c,f,t,dur,v)})}
+
+  function shaper(c,amt){var n=1024,cu=new Float32Array(n);for(var i=0;i<n;i++){var x=i*2/n-1;cu[i]=(1+amt)*x/(1+amt*Math.abs(x))}var w=c.createWaveShaper();w.curve=cu;return w}
+  // ship's bell: inharmonic partials with long decay
+  function bell(c,f,t,v){[[.5,.5,3],[1,1,2.6],[1.183,.6,2],[1.506,.45,1.6],[2,.5,1.4],[2.514,.3,1],[2.662,.25,.9],[3.011,.2,.7],[4.166,.12,.5]].forEach(function(p){var o=c.createOscillator(),g=c.createGain();o.frequency.value=f*p[0];g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*p[1],t+.004);g.gain.exponentialRampToValueAtTime(0.0001,t+p[2]);o.connect(g);g.connect(out(c));o.start(t);o.stop(t+p[2]+.05)});
+    noise(c,t,.05,v*.5,4000,6000,2)}
+  // a big hall for the booms: convolution with decaying noise
+  function hall(c,len,decay){if(hall.c===c&&hall.n&&hall.d===DEST(c))return hall.n;var sr=c.sampleRate,n=sr*len|0,b=c.createBuffer(2,n,sr);for(var ch=0;ch<2;ch++){var d=b.getChannelData(ch);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)}
+    var cv=c.createConvolver();cv.buffer=b;var lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;var g=c.createGain();g.gain.value=.5;cv.connect(lp);lp.connect(g);g.connect(out(c));hall.n=cv;hall.c=c;hall.d=DEST(c);return cv}
+  // cannon: crack, then a deep pitch-dropping thump with overdriven harmonics (audible on small speakers),
+  // a long low rumble and a big hall tail
+  function cannon(c,t,v){var sr=c.sampleRate,len=3.2,n=sr*len|0,b=c.createBuffer(1,n,sr),d=b.getChannelData(0),ph=0,lpN=0,lpN2=0;
+    for(var i=0;i<n;i++){var x=i/sr;
+      var f=32+70*Math.exp(-x/.09);ph+=2*Math.PI*f/sr;var thump=Math.sin(ph)*Math.exp(-x/.55)*(x<.004?x/.004:1);
+      var w=Math.random()*2-1;lpN+=(w-lpN)*(.02+.25*Math.exp(-x/.03));lpN2+=(lpN-lpN2)*.05;
+      var crack=w*Math.exp(-x/.012)*.9,rumble=lpN2*6*Math.exp(-x/.9)*(1-Math.exp(-x/.02));
+      d[i]=Math.tanh((thump*1.6+rumble+crack)*1.8)*.9}
+    var s=c.createBufferSource();s.buffer=b;var g=c.createGain();g.gain.value=v;s.connect(g);g.connect(out(c));var hs=c.createGain();hs.gain.value=v*.9;g.connect(hs);hs.connect(hall(c,3.5,3));s.start(t);s.stop(t+len)}
+  // accordion / squeezebox: detuned saws + square, vibrato, nasal bandpass
+  function squeeze(c,f,t,dur,v){var g=c.createGain(),bp=c.createBiquadFilter();bp.type="peaking";bp.frequency.value=1400;bp.gain.value=8;bp.Q.value=1;var lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3800;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+dur*.8);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);g.connect(bp);bp.connect(lp);lp.connect(out(c));
+    var lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=6;lg.gain.value=7;lfo.connect(lg);lfo.start(t);lfo.stop(t+dur+.05);
+    [["sawtooth",-12],["sawtooth",12],["square",0]].forEach(function(x){var o=c.createOscillator();o.type=x[0];o.frequency.value=f;o.detune.value=x[1];lg.connect(o.detune);var og=c.createGain();og.gain.value=x[0]==="square"?.5:1;o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+.05)})}
+  // gold coin clink: short metallic partials
+  function coin(c,t,v){var f=2600+Math.random()*1400;[[1,1,.18],[1.48,.6,.12],[2.21,.4,.08],[3.1,.25,.05]].forEach(function(p){var o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*p[0];g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v*p[1],t+.002);g.gain.exponentialRampToValueAtTime(0.0001,t+p[2]);o.connect(g);g.connect(out(c));o.start(t);o.stop(t+p[2]+.03)})}
+  function drum(c,t,v){osc(c,"sine",150,t,.25,v,.003,50);noise(c,t,.08,v*.4,1500,800,1)}
+  // car engine, built cycle by cycle: every firing is a short burst ringing through the exhaust
+  // (damped resonances + a crack of noise), with small random timing and strength like a real motor.
+  // curve = [time, firings per second]: ~28 idle, ~190-220 at the top of a rev
+  function engine(c,t,curve,v){var sr=c.sampleRate,dur=curve[curve.length-1][0]+.3,n=sr*dur|0,b=c.createBuffer(1,n,sr),d=b.getChannelData(0);
+    function rpm(x){if(x<=curve[0][0])return curve[0][1];for(var i=1;i<curve.length;i++)if(x<=curve[i][0]){var a=curve[i-1],z=curve[i],k=(x-a[0])/(z[0]-a[0]);return a[1]+(z[1]-a[1])*k}return curve[curve.length-1][1]}
+    var pat=[1,.78,1.12,.7,.95,.82,1.05,.74],res=[[85,.03,1],[210,.016,.7],[460,.008,.45],[1150,.003,.25]],tt=0,k=0,last=rpm(0);
+    while(tt<dur-.05){var f=rpm(tt),load=Math.max(0,Math.min(1,(f-last)*8/f+.35+.4*f/220));last=f;
+      var amp=pat[k%8]*(.85+Math.random()*.3)*(.55+.45*load),p0=tt*sr|0,len=Math.min(n-p0,sr*.06|0);
+      for(var q=0;q<len;q++){var x=q/sr,y=0;for(var r=0;r<res.length;r++){var R=res[r],br=r>1?(.4+.6*load):1;y+=R[2]*br*Math.exp(-x/R[1])*Math.sin(2*Math.PI*R[0]*x*(1+.002*f))}
+        y+=(Math.random()*2-1)*Math.exp(-x/.0025)*(.35+.5*load);d[p0+q]+=y*amp}
+      tt+=(1/f)*(1+(Math.random()-.5)*.06);k++}
+    var mx=0;for(var i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]));for(i=0;i<n;i++)d[i]/=mx||1;
+    var s=c.createBufferSource();s.buffer=b;var lp=c.createBiquadFilter();lp.type="lowpass";lp.Q.value=.7;
+    curve.forEach(function(p,i){lp.frequency[i?"linearRampToValueAtTime":"setValueAtTime"](Math.min(6000,700+p[1]*18),t+p[0])});
+    var sh=shaper(c,1.2),g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+dur-.35);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    s.connect(sh);sh.connect(lp);lp.connect(g);g.connect(out(c));s.start(t);s.stop(t+dur)}
+  // car horn: a sporty dual-tone horn (F#4 + Bb4, rich square/saw blare, body resonances) with a quick swell and slight sag
+  function horn(c,t,dur,v){var g=c.createGain(),sh=shaper(c,3.5),hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),p1=c.createBiquadFilter(),p2=c.createBiquadFilter();
+    hp.type="highpass";hp.frequency.value=260;lp.type="lowpass";lp.frequency.value=3600;p1.type="peaking";p1.frequency.value=820;p1.Q.value=1.2;p1.gain.value=9;p2.type="peaking";p2.frequency.value=2100;p2.Q.value=1.5;p2.gain.value=6;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.018);g.gain.setValueAtTime(v,t+dur-.04);g.gain.exponentialRampToValueAtTime(0.0001,t+dur+.02);
+    [[370,"square",.5],[370,"sawtooth",.45],[466,"square",.45],[466,"sawtooth",.4]].forEach(function(x){var o=c.createOscillator(),og=c.createGain();o.type=x[1];o.frequency.setValueAtTime(x[0]*1.012,t);o.frequency.exponentialRampToValueAtTime(x[0],t+.05);o.frequency.setValueAtTime(x[0],t+dur-.08);o.frequency.exponentialRampToValueAtTime(x[0]*.985,t+dur+.02);og.gain.value=x[2];o.connect(og);og.connect(sh);o.start(t);o.stop(t+dur+.05)});
+    sh.connect(hp);hp.connect(p1);p1.connect(p2);p2.connect(lp);lp.connect(g);g.connect(out(c))}
+  // a crowd of pirates singing one vowel: 10 detuned saw voices through vowel formants; from=[F1,F2] glides to to=[F1,F2]
+  function crowd(c,t,dur,v,from,to,pitch){var bus=c.createGain();bus.gain.setValueAtTime(0.0001,t);bus.gain.exponentialRampToValueAtTime(v,t+.03);bus.gain.setValueAtTime(v,t+dur*.7);bus.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    var f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),f3=c.createBiquadFilter(),body=c.createBiquadFilter(),mix=c.createGain(),sh=shaper(c,2);
+    [[f1,from[0],to[0],4,1.6],[f2,from[1],to[1],5,1.1],[f3,2500,2500,6,.5],[body,700,700,.5,.35]].forEach(function(x){x[0].type="bandpass";x[0].frequency.setValueAtTime(x[1],t);x[0].frequency.linearRampToValueAtTime(x[2],t+Math.min(.12,dur*.5));x[0].Q.value=x[3];var gg=c.createGain();gg.gain.value=x[4];mix.connect(x[0]);x[0].connect(gg);gg.connect(sh)});
+    sh.connect(bus);bus.connect(out(c));
+    for(var vv=0;vv<10;vv++){var f=pitch*(vv%3===2?2:1)*(1+(vv-4.5)*.012),o=c.createOscillator();o.type="sawtooth";var st=t+Math.random()*.03;o.frequency.setValueAtTime(f*.94,st);o.frequency.linearRampToValueAtTime(f,st+.07);
+      var lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=4.5+Math.random()*2;lg.gain.value=12;lfo.connect(lg);lg.connect(o.detune);lfo.start(st);lfo.stop(t+dur+.05);
+      var og=c.createGain();og.gain.value=.18;o.connect(og);og.connect(mix);o.start(st);o.stop(t+dur+.05)}
+    noise(c,t,.06,v*.3,1500,1800,1.5)}
+  function yoho(c,t,v,pitch){crowd(c,t,.3,v,[320,2100],[560,900],pitch);noise(c,t+.33,.08,v*.5,1100,1500,1);crowd(c,t+.36,.6,v,[560,950],[500,850],pitch*1.335)}
+  function tamb(c,t,v){noise(c,t,.09,v,7000,9000,3);coin(c,t+.005,v*.25)}
+  var C4=261.6,E4=329.6,G4=392,A4=440,B4=493.9,C5=523.3,D5=587.3,E5=659.3,F4=349.2,G5=784,C6=1046.5,E6=1318.5,G6=1568,Bb4=466.2,D4=293.7;
+  return {
+    // VEHICLE: idle, two big throttle revs with a drop in between, then a double honk
+    vehicle:function(){var c=getC();if(!c)return;var t=c.currentTime+.02;
+      // idle, quick blip, big rev (fast up, slower fall), idle, two honks
+      engine(c,t,[[0,28],[.45,30],[.6,95],[.75,70],[.95,32],[1.2,29],[1.45,205],[1.65,215],[1.8,190],[2.4,45],[2.65,30],[3.0,28]],.42);
+      horn(c,t+2.9,.22,.3);horn(c,t+3.2,.6,.3);
+    },
+    vehicleHorn:function(){var c=getC();if(!c)return;var t=c.currentTime+.02;
+      horn(c,t,.22,.32);horn(c,t+.32,.65,.32);
+    },
+    // GOLD OUTFIT: royal brass fanfare with timpani and a glittering finish
+    gold:function(){var c=getC();if(!c)return;var t=c.currentTime+.02;
+      boom(c,t,.45,70);boom(c,t+.18,.35,70);
+      [[C5,0,.14],[C5,.16,.14],[C5,.32,.14],[G5,.5,.5]].forEach(function(n){brass(c,n[0],t+n[1],n[2],.09);brass(c,n[0]/2,t+n[1],n[2],.05)});
+      chord(c,[C4,E4,G4],t+1.05,.45,.045);chord(c,[F4,A4,C5],t+1.5,.45,.045);chord(c,[G4,B4,D5],t+1.95,.45,.045);
+      boom(c,t+2.4,.55,60);chord(c,[C4,G4,C5,E5,G5],t+2.4,1.9,.045);brass(c,C6,t+2.4,1.9,.04);
+      for(var i=0;i<16;i++)ping(c,[C6,E6,G6,2093][i%4]*(1+Math.random()*.01),t+2.45+i*.07,.05);
+      noise(c,t+2.3,1.6,.05,3000,9000,.8);
+    },
+    // TOKEN (Pirate Shop Access): ship's bell, cannon salvo, a jig on the squeezebox with drums and tambourine,
+    // pirate crowd "YO-HO!", coins pouring, huge finale with cannon, bells and a held major chord
+    token:function(){var c=getC();if(!c)return;var t=c.currentTime+.02;
+      var D4=293.7,F4=349.2,Fs4=370,G4=392,A4=440,Bb4=466.2,C5=523.3,D5=587.3,E5=659.3,F5=698.5,Fs5=740,G5=784,A5=880,D3=146.8,A3=220,Bb3=233.1,C4=261.6;
+      bell(c,880,t,.24);bell(c,880,t+.42,.24);
+      cannon(c,t+1.0,1);cannon(c,t+1.55,.9);
+      var b=.19,s0=t+2.0;
+      var mel=[[A4,1],[D5,1],[D5,1],[D5,1],[E5,1],[F5,1],[E5,1],[D5,1],[C5,1],[A4,2],[A4,1],[C5,1],[C5,1],[C5,1],[D5,1],[E5,1],[F5,1],[E5,1],[C5,1],[D5,3]];
+      var tt=s0;mel.forEach(function(n){squeeze(c,n[0],tt,n[1]*b*.95,.075);squeeze(c,n[0]/2,tt,n[1]*b*.95,.025);tt+=n[1]*b});
+      var bass=[[D3,0],[A3,3],[D3,6],[A3,9],[C4/2,12],[G4/2,15],[A3,18],[D3,21]];bass.forEach(function(n){squeeze(c,n[0],s0+n[1]*b,b*2.6,.05)});
+      for(var k=0;k<24;k+=3)drum(c,s0+k*b,.4);for(var k2=1;k2<24;k2+=3){tamb(c,s0+k2*b,.08);tamb(c,s0+(k2+1)*b,.05)}
+      var f0=s0+24*b;
+      
+      drum(c,f0+.05,.5);drum(c,f0+.41,.5);
+      chord(c,[Bb3,D4,F4,Bb4],f0+.9,.3,.045);chord(c,[C4,E5/2,G4,C5],f0+1.2,.3,.045);
+      var fin=f0+1.55;cannon(c,fin,1.1);
+      chord(c,[D3,A3,D4,Fs4,A4,D5],fin,3.4,.028);brass(c,A5,fin,3.4,.022);squeeze(c,D5,fin,2.6,.03);osc(c,"sine",D3/2,fin,3.4,.14,.02);
+      bell(c,1320,fin,.12);
+      for(var i=0;i<56;i++)coin(c,fin+.2+i*.05+Math.random()*.03,.04+Math.random()*.03);
+      bell(c,880,fin+1.6,.18);bell(c,880,fin+2.0,.18);bell(c,660,fin+2.4,.14);
+      noise(c,fin,2.8,.05,2500,9000,.6);
+    }
+  };
+})(function(){return useC});
+
+  // loudness levelling: measured loudest moment of each effect, scaled to the same target (see tools/level-sounds.mjs)
+  var LEVEL=/*LEVEL*/{"tick":4.182,"minus":6,"drop":1.905,"rare":1.341,"fanfare":1,"vehicle":0.245,"gold":0.462,"token":0.292}/*END*/;
+  function play(k,opt){opt=opt||{};var c=opt.ctx||ac();if(!c)return;var fn=BIG[k]||SND[k];if(!fn)return;
+    var g=c.createGain();g.gain.value=(opt.vol!=null?opt.vol:vol)*(opt.raw?1:(LEVEL[k]||1));g.connect(c.destination);
+    useC=c;cur=g;try{fn()}finally{cur=null;useC=null}}
+  return {play:play,unlock:ac,setVolume:function(v){vol=Math.max(0,Math.min(1,v))},getVolume:function(){return vol},ids:["tick","minus","drop","rare","fanfare","vehicle","gold","token"]};
+})();

@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fortnite Chest Counter</title>
+<style>
+:root{--bg:#12142a;--card:#1c1f3b;--line:#2d3158;--txt:#f3f4ff;--mut:#9aa0cc;--gold:#f5c542;--gold2:#e0a21b}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#272b55,var(--bg) 60%) fixed;color:var(--txt);font:16px/1.4 "Segoe UI",system-ui,Arial,sans-serif;min-height:100vh}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{margin:0 0 4px;font-size:28px;letter-spacing:.3px}
+h1 span{color:var(--gold)}
+.beta{display:inline-block;vertical-align:5px;margin-left:8px;font-style:normal;font-size:12px;font-weight:800;letter-spacing:1.6px;color:#1a1300;background:linear-gradient(135deg,#ffe27a,#e0a21b);border-radius:7px;padding:3px 9px;box-shadow:0 0 0 1px rgba(255,226,122,.5),0 0 14px rgba(245,197,66,.35)}
+.sub{color:var(--mut);margin-bottom:22px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.big{font-size:40px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.lbl{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.8px}
+.wide{margin-top:12px}
+.bar{height:12px;background:#0d0f22;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),#ffe27a);border-radius:8px;transition:width .4s ease}
+.row{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;gap:10px}
+.ach{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+.a{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;opacity:.5;transition:opacity .3s,border-color .3s}
+.a.on{opacity:1;border-color:var(--gold)}
+.a b{display:block;font-size:15px}
+.a small{color:var(--mut)}
+.a .xp{color:var(--gold);font-weight:600;font-size:14px;margin-top:6px}
+.a{position:relative;border-width:2px;border-color:color-mix(in srgb,var(--tc) 35%,var(--line))}
+.a.on{border-color:var(--tc);box-shadow:0 0 18px -6px var(--tc)}
+.a .ic{display:inline-flex;width:38px;height:38px;border-radius:11px;align-items:center;justify-content:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);margin-bottom:6px}
+.a .ic svg{width:22px;height:22px}
+.a .tier{position:absolute;top:12px;right:12px;font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--tc);border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);border-radius:6px;padding:2px 6px}
+.a.t3.on{background:linear-gradient(135deg,rgba(250,204,21,.16),var(--card) 45%,rgba(250,204,21,.1));animation:legend 2.4s ease-in-out infinite}
+.a.t3.on .tier{background:var(--tc);color:#1a1300}
+.a.t2.on{background:linear-gradient(135deg,rgba(167,139,250,.14),var(--card) 50%)}
+@keyframes legend{0%,100%{box-shadow:0 0 16px -6px #facc15}50%{box-shadow:0 0 30px -4px #facc15}}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tiers span{font-size:13px;font-weight:700;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);color:var(--tc);border-radius:999px;padding:4px 12px;background:color-mix(in srgb,var(--tc) 10%,transparent)}
+.tiers span em{font-style:normal;color:var(--txt);font-weight:600;margin-left:6px}
+.demoBtn{margin-left:12px;vertical-align:5px;font:inherit;font-size:13px;font-weight:700;color:var(--txt);background:#14172e;border:1px solid var(--line);border-radius:9px;padding:5px 12px;cursor:pointer}
+.demoBtn:hover{border-color:#a78bfa}
+.demoBtn.on{background:#a78bfa;color:#140f2a;border-color:#a78bfa}
+.demoBar{display:none;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin:-8px 0 16px;padding:10px 14px;border-radius:12px;border:1px dashed #a78bfa;background:rgba(167,139,250,.1);color:#ddd6fe;font-size:14px}
+body.demo .demoBar{display:flex}
+.demoBar b{color:#fff}
+.demoBar button{font:inherit;font-size:13px;font-weight:700;border-radius:8px;padding:4px 10px;cursor:pointer;border:1px solid #a78bfa;background:transparent;color:#ddd6fe}
+.demoBar button.off{background:#a78bfa;color:#140f2a}
+body.demo button:not(.tab):not(.dm),body.demo main input:not(.dm),body.demo #modal input{pointer-events:none;opacity:.4}
+body.demo .sub .dot{background:#a78bfa}
+.a .ap{color:var(--mut);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.chart{display:flex;align-items:flex-end;gap:6px;height:145px;margin-top:12px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:11px;color:var(--mut)}
+.chart i{display:block;width:100%;min-height:2px;background:linear-gradient(var(--gold),var(--gold2));border-radius:4px 4px 0 0;transition:height .4s ease}
+.btns{display:flex;gap:8px;margin-top:14px}
+button{background:var(--line);color:var(--txt);border:0;border-radius:10px;padding:8px 16px;font:inherit;cursor:pointer}
+button:hover{background:#3b4073}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:6px}
+.dot.live{background:#3ddc84}
+.gsum{display:flex;gap:28px;margin:10px 0 12px}
+.gsum b{display:block;font-size:26px;color:var(--gold);font-variant-numeric:tabular-nums}
+.gsum span{color:var(--mut);font-size:13px}
+.grow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);margin:4px 0}
+.grow .t{width:130px;flex:none}
+.grow .b{flex:1;height:10px;background:#0d0f22;border-radius:6px;overflow:hidden}
+.grow .b i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),#ffe27a);border-radius:6px}
+.grow .n{width:64px;flex:none;text-align:right;background:#0d0f22;border:1px solid var(--line);color:var(--txt);font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:3px 6px}
+.grow .n:focus{outline:none;border-color:var(--gold)}
+.grow .n.bad{border-color:#e5484d}
+.grow .ge{display:flex;gap:4px;flex:none}
+.btns .save{background:var(--gold);color:#1a1300;font-weight:700}
+.btns .save:hover{background:#ffd666}
+.btns .save:disabled{background:var(--line);color:var(--mut);cursor:default}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 11px;font-size:16px;font-weight:800;color:#10121f;background:var(--c);white-space:nowrap;line-height:22px;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 0 10px color-mix(in srgb,var(--c) 45%,transparent)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px var(--c),0 0 10px 2px var(--c)}50%{box-shadow:0 0 0 2px #fff,0 0 22px 7px var(--c)}}
+@keyframes shine{0%{background-position:-120% 0}60%,100%{background-position:220% 0}}
+.chip.rare{font-size:15px;padding:4px 13px 4px 10px;text-transform:uppercase;letter-spacing:.6px;color:#10121f;
+  background:linear-gradient(110deg,var(--c) 0%,var(--c) 40%,#fff 50%,var(--c) 60%,var(--c) 100%);background-size:250% 100%;
+  animation:glow 1.8s ease-in-out infinite,shine 3s linear infinite;border:0}
+.chip.rare .ri{font-size:20px;line-height:1}
+.dots .ri{display:block;font-size:20px;line-height:22px;filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 2px var(--c));animation:pop 1.8s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.chart div.rare i{box-shadow:0 0 0 2px var(--c),0 0 16px 3px var(--c)}
+.legend span.rare{color:#fff;font-weight:700;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid var(--c);border-radius:999px;padding:2px 10px;box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
+.legend .lg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;width:100%}
+.est{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.c4 .lk{display:block;font-size:12px;font-weight:700}
+.bad{color:#f87171}.good{color:#4ade80}
+.luck{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+@media(max-width:760px){.luck{grid-template-columns:repeat(2,1fr)}}
+.sndBtn{margin-left:8px;vertical-align:5px;font:inherit;font-size:13px;font-weight:700;color:var(--txt);background:#14172e;border:1px solid var(--line);border-radius:9px;padding:5px 10px;cursor:pointer}
+.sndBtn.off{color:var(--mut)}
+.sndVol{vertical-align:2px;margin-left:8px;width:110px;accent-color:#f5c542;cursor:pointer}
+.sndBtn.off+.sndVol{opacity:.4}
+.sumTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sumTop input[type=date]{font:inherit;font-size:13px;color:var(--txt);background:#14172e;border:1px solid var(--line);border-radius:9px;padding:5px 8px;color-scheme:dark}
+.tab.wtab{background:linear-gradient(135deg,#ff4fd8,#7c5cff 50%,#22d3ee);color:#fff;border-color:transparent}
+.tab.wtab.on{box-shadow:0 0 0 2px #fff inset}
+.twBtn{background:#9146ff!important;border-color:#9146ff!important;color:#fff!important}
+.twDevice{margin-top:12px;padding:14px;border-radius:14px;border:1px dashed #9146ff;background:rgba(145,70,255,.1)}
+.twCode{font-size:34px;font-weight:900;letter-spacing:6px;color:#fff;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.msGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}.msH{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}.msChips{display:flex;flex-wrap:wrap;gap:8px}.msChip{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:6px 10px;border-radius:10px;background:rgba(250,204,21,.1);border:1px solid rgba(250,204,21,.35);color:#fde68a;font-weight:800;font-size:15px}.msChip small{font-weight:600;font-size:11px;color:var(--mut)}.msChip.todo{background:transparent;border-style:dashed;border-color:var(--line);color:var(--mut)}.msRec{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.msRec:last-child{border-bottom:0}.msRec b{color:var(--txt);white-space:nowrap}.msRec span:first-child{flex:1}.msWhen{font-size:12px;min-width:130px;text-align:right}.msRec.none{opacity:.5}.msRec.top b{color:#facc15;font-size:16px}.msNone{color:var(--mut);font-size:14px}@media(max-width:700px){.msGrid{grid-template-columns:1fr}}
+.orph{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;border-radius:12px;border:1px dashed #f87171;background:rgba(248,113,113,.08);color:#fecaca;font-size:14px}
+.twGuide{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(145,70,255,.06);font-size:14px}.twGuide summary{cursor:pointer;font-weight:700;color:#c4b5fd}.twGuide h4{margin:14px 0 6px;font-size:14px;color:var(--txt)}.twGuide ol,.twGuide ul{margin:0;padding-left:22px;line-height:1.6}.twGuide code{background:#14172e;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}.twGuide a{color:#c4b5fd}.twGuide p{margin:6px 0;line-height:1.5}
+.twFeat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px;margin-top:12px}
+.twFeat label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.twFeat input{accent-color:#9146ff;margin-top:3px}
+#twOut.armed{background:#7a2323;border-color:#c44;color:#fff}
+.wrap-stage{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+#wrCv{width:min(420px,70vw);height:auto;border-radius:22px;box-shadow:0 18px 50px -18px #000;cursor:pointer}
+.wrNav{font:inherit;font-size:30px;line-height:1;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#14172e;color:var(--txt);cursor:pointer}
+.wrNav:disabled{opacity:.3;cursor:default}
+.wrDots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.wrDots i{width:8px;height:8px;border-radius:50%;background:#3a3f66;cursor:pointer}
+.wrDots i.on{background:#fff;width:22px;border-radius:5px}
+.brandF{font-size:.55em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);vertical-align:middle}
+.langSw{display:inline-flex;margin-left:12px;vertical-align:5px;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#14172e}.langSw button{font:inherit;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--mut);background:transparent;border:0;padding:5px 10px;cursor:pointer}.langSw button:hover{color:var(--txt)}.langSw button.on{background:var(--gold);color:#1a1405}
+#twLang{font:inherit;font-size:13px;font-weight:700;color:var(--txt);background:#14172e;border:1px solid var(--line);border-radius:9px;padding:5px 10px;cursor:pointer;margin-left:6px}#twLang:hover{border-color:#a78bfa}
+.sumTop select,.sumTop button{font:inherit;font-size:13px;font-weight:700;color:var(--txt);background:#14172e;border:1px solid var(--line);border-radius:9px;padding:6px 12px;cursor:pointer}
+.sumTop button:hover,.sumTop select:hover{border-color:var(--gold)}
+#sumCv{display:block;width:100%;max-width:760px;margin-top:12px;border-radius:14px;box-shadow:0 8px 30px -12px #000}
+#fxToast.big{font-size:22px;padding:14px 26px;text-align:center;max-width:90vw}
+.luck b{display:block;font-size:26px;color:var(--gold);font-variant-numeric:tabular-nums}
+.luck span{color:var(--mut);font-size:13px}
+.pace{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px}
+.pace b{display:block;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums}
+.pace span{color:var(--mut);font-size:13px}
+.pace small{font-size:13px;font-weight:700;margin-left:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tools input[type=text]{flex:1;min-width:260px;background:#0d0f22;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.tools a.btn{background:var(--line);color:var(--txt);border-radius:10px;padding:8px 16px;text-decoration:none;font-size:15px}
+.tools a.btn:hover{background:#3b4073}
+.tools .danger.armed{background:#b3261e;color:#fff}
+@media(max-width:760px){.luck,.pace{grid-template-columns:repeat(2,1fr)}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grow .gd{width:330px;flex:none}
+.grow .chip:not(.rare){font-size:13.5px;font-weight:700;padding:3px 10px}
+.chart .dots{height:30px;flex:none;align-content:flex-start;align-items:center;overflow:visible}
+.chart .dots b{width:10px;height:10px}.chart .dots .more{font-style:normal;font-size:12px;font-weight:800;color:var(--txt);line-height:14px}.chart .dots .ri{font-size:16px;line-height:18px}
+.chart .dots .ri{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:-5px -3px;border-radius:50%;font-size:15px;line-height:1;filter:none;background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent) 0%,color-mix(in srgb,var(--c) 18%,transparent) 45%,transparent 70%)}
+.grow{min-height:38px}
+.grow .du{width:88px;flex:none;white-space:nowrap;color:var(--txt);font-variant-numeric:tabular-nums}
+.grow .du.unk{color:var(--mut);opacity:.6}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#fxToast{position:fixed;left:50%;top:22px;transform:translate(-50%,-30px);opacity:0;z-index:61;pointer-events:none;background:#14172e;border:2px solid var(--c,#facc15);color:#fff;font-weight:700;font-size:18px;padding:10px 20px;border-radius:14px;box-shadow:0 0 28px -4px var(--c,#facc15);transition:transform .35s,opacity .35s}
+#fxToast.on{transform:translate(-50%,0);opacity:1}
+@keyframes shake{0%,100%{transform:translate(0,0) rotate(0)}10%{transform:translate(-9px,4px) rotate(-.6deg)}20%{transform:translate(8px,-5px) rotate(.6deg)}30%{transform:translate(-7px,-3px) rotate(-.4deg)}40%{transform:translate(7px,5px) rotate(.4deg)}50%{transform:translate(-5px,3px)}60%{transform:translate(5px,-3px)}70%{transform:translate(-3px,2px)}80%{transform:translate(3px,-2px)}90%{transform:translate(-1px,1px)}}
+body.shake>.wrap,body.shake>main,body.shake>.page{animation:shake .7s ease-in-out 2}
+.nodrop{color:#7c82b3;font-size:14px}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:14px;max-width:100%}
+.dots b{display:block;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.chart div.hit i{box-shadow:0 0 0 2px rgba(250,204,21,.25)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:14px;color:var(--txt)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.grow .ge button{padding:3px 10px;font-size:13px;border-radius:8px}
+.grow .ge .del.armed{background:#b3261e;color:#fff}
+.grow .ge .loot{min-width:48px}
+.grow .ge .loot.has{background:#3b3413;color:var(--gold)}
+.modal{position:fixed;inset:0;background:rgba(5,6,18,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.on{display:flex}
+.mbox{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:20px 22px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.mbox h2{margin:0 0 2px;font-size:20px}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mrow .nm{flex:1}
+.mrow .c{width:34px;text-align:center;font-size:18px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.mrow.tk .nm{color:#7dd3fc}
+.mrow button{padding:5px 12px}
+.mrow .add{background:var(--gold);color:#1a1300;font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--mut);border-radius:12px;padding:8px 16px;font-weight:600}
+.tab:hover{background:#262a4d;color:var(--txt)}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.pane{display:none}.pane.on{display:block}
+.tok{color:#7dd3fc}
+.q{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .ic{width:36px;height:36px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:var(--qc);background:color-mix(in srgb,var(--qc) 15%,transparent);border:1px solid color-mix(in srgb,var(--qc) 35%,transparent)}
+.q .ic svg{width:20px;height:20px}
+.q.done .ic{--qc:#4ade80;background:#4ade80;color:#06210f}
+.q .body{flex:1;min-width:0}
+.q .nm{font-size:15px}
+.q .bar{margin:6px 0 0;height:8px}
+.q .pr{width:70px;text-align:right;font-variant-numeric:tabular-nums;color:var(--txt);font-size:14px;flex:none}
+.q .rw{width:150px;text-align:right;font-size:13px;flex:none}
+.q.done .nm{color:var(--gold)}
+.a .tk{color:#7dd3fc;font-weight:600;font-size:14px}
+.log{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.log:first-child{border-top:0}
+.log .t{color:var(--mut);width:120px;flex:none;font-size:13px}
+.log .n{flex:1}
+.log .r{text-align:right;font-size:13px}
+.tr{display:grid;grid-template-columns:1fr 90px 130px 120px 150px;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.tr:first-child{border-top:0}
+.tr.th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.6px;border-top:0;padding-top:0}
+.tr .nm b{display:block;font-size:15px}.tr .nm small{color:var(--mut)}
+.tr .f{font-size:20px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.tr input{width:90px;background:#0d0f22;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px}
+.tr .act{display:flex;gap:6px;justify-content:flex-end}
+.tr .act button{padding:6px 12px}
+.tr .act .add{background:var(--gold);color:#1a1300;font-weight:700}
+.tr .act .add:hover{background:#ffd666}
+.tr.tk .nm b{color:#7dd3fc}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+@media(max-width:760px){.grid,.ach{grid-template-columns:repeat(2,1fr)}.q .rw{display:none}.tr{grid-template-columns:1fr 70px 150px}.tr .c3,.tr .c4{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>🪙 <small class="brandF">Fortnite</small> <span>Chest</span> Counter <em class="beta">BETA</em><button class="demoBtn dm" id="demoBtn"></button><button class="sndBtn dm" id="sndBtn"></button><input class="sndVol dm" id="sndVol" type="range" min="0" max="100" step="5"><span class="langSw" id="langSw"><button class="dm" data-l="cs">CZ</button><button class="dm" data-l="en">EN</button></span></h1>
+<div class="sub"><span id="dot" class="dot"></span><span id="conn"></span></div>
+<div class="demoBar" id="demoBar"><span id="demoTxt"></span><span style="display:flex;gap:8px"><button class="dm" id="demoNew"></button><button class="dm off" id="demoOff"></button></span></div>
+<div class="tabs" id="tabs">
+  <button class="tab" data-tab="overview" id="tb-overview"></button>
+  <button class="tab" data-tab="treasure" id="tb-treasure"></button>
+  <button class="tab" data-tab="quests" id="tb-quests"></button>
+  <button class="tab" data-tab="rewards" id="tb-rewards"></button>
+  <button class="tab" data-tab="history" id="tb-history"></button>
+  <button class="tab wtab" data-tab="wrapped" id="tb-wrapped"></button>
+</div>
+
+<section class="pane" id="p-overview">
+<div class="grid">
+  <div class="card"><div class="lbl" id="l-total"></div><div class="big" id="total">0</div></div>
+  <div class="card"><div class="lbl" id="l-today"></div><div class="big" id="today">0</div></div>
+  <div class="card"><div class="lbl" id="l-session"></div><div class="big" id="session">0</div></div>
+  <div class="card"><div class="lbl" id="l-tokens"></div><div class="big tok" id="tokens">–</div></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-tstat"></div><div class="mut" id="anySince"></div></div>
+  <div class="row" style="margin-top:8px;font-size:15px;color:var(--txt)"><span id="tstat"></span><span id="anyFound2"></span></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-pace"></div><div class="mut" id="paceNote"></div></div>
+  <div class="pace">
+    <div><b id="pNow">–</b><span id="l-pNow"></span></div>
+    <div><b id="pAvg">–</b><span id="l-pAvg"></span></div>
+    <div><b id="pGame">–</b><span id="l-pGame"></span></div>
+    <div><b id="pLen">–</b><span id="l-pLen"></span></div>
+  </div>
+</div>
+<div class="card wide" id="msCard">
+  <div class="hdr"><div class="lbl" id="l-ms"></div><div class="mut" id="msNext"></div></div>
+  <div class="bar"><i id="msBar"></i></div>
+  <div class="msGrid">
+    <div><div class="msH" id="l-msDone"></div><div class="msChips" id="msList"></div></div>
+    <div><div class="msH" id="l-msRec"></div><div id="msRec"></div></div>
+  </div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-sum"></div><div class="sumTop"><select id="sumDay"></select><button class="dm" id="sumSave"></button><button class="dm" id="sumCopy"></button></div></div>
+  <canvas id="sumCv" width="1200" height="630"></canvas>
+  <div class="mut" id="sumNote" style="margin-top:8px;font-size:13px"></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-level"></div><div class="mut" id="xpText"></div></div>
+  <div class="bar"><i id="lvlbar"></i></div>
+  <div class="row"><span id="lvlName"></span><span id="lvlNext"></span></div>
+</div>
+<div class="card wide">
+  <div class="lbl" id="l-next"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="row"><span id="nextName"></span><span id="nextCount"></span></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-qsum"></div><div class="mut" id="qsum"></div></div>
+  <div id="qmini"></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-hist2"></div></div>
+  <div class="chart" id="chart2"></div>
+  <div class="legend" id="legend2"></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-games2"></div><div class="mut" id="gsum2"></div></div>
+  <div id="glist2" style="margin-top:8px"></div>
+  <div class="mut" id="gnone2"></div>
+</div>
+<div class="btns"><button id="plus">+1</button><button id="minus">−1</button><button id="endGame" class="save"></button><span class="mut" id="endNote" style="align-self:center"></span></div>
+</section>
+
+<section class="pane" id="p-treasure">
+<div class="grid">
+  <div class="card"><div class="lbl" id="l-anyFound"></div><div class="big" id="anyFound">0</div></div>
+  <div class="card"><div class="lbl" id="l-anySince2"></div><div class="big" id="anySince2">0</div></div>
+  <div class="card"><div class="lbl" id="l-anyExp"></div><div class="big" id="anyExp">0</div></div>
+  <div class="card"><div class="lbl" id="l-tokens3"></div><div class="big tok" id="tokens3">0</div></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-luck"></div><div class="mut" id="luckMood"></div></div>
+  <div class="luck" id="luckBox">
+    <div><b id="lkSince">0</b><span id="lkOver"></span></div>
+    <div><b id="lkDry">0</b><span id="l-lkDry"></span></div>
+    <div><b id="lkNext">–</b><span id="lkNext2"></span></div>
+    <div><b id="lkLuck">–</b><span id="lkLuck2"></span></div>
+  </div>
+  <div class="mut" id="luckEmpty" style="margin-top:8px"></div>
+  <div class="mut" id="luckHelp" style="margin-top:8px;font-size:13px"></div>
+</div>
+<div class="card wide">
+  <div class="tr th"><span id="h-cat"></span><span id="h-found"></span><span class="c3" id="h-odds"></span><span class="c4" id="h-since"></span><span></span></div>
+  <div id="tlist"></div>
+  <div class="tr"><div class="nm"><b id="anyName"></b><small id="anyChance"></small></div><span class="f" id="anyF">0</span><span class="c3"><input type="number" min="2" step="1" id="anyOdds"></span><span class="c4" id="anyS">0</span><span></span></div>
+</div>
+<div class="card wide">
+  <div class="lbl" id="l-tlog"></div>
+  <div id="tlog" style="margin-top:8px"></div>
+  <div class="mut" id="tlognone"></div>
+  <div class="orph" id="orphBox" style="display:none"><span id="orphTxt"></span><button class="danger" id="orphBtn"></button></div>
+</div>
+<div class="mut" style="margin-top:12px" id="trhelp"></div>
+</section>
+
+<section class="pane" id="p-quests">
+<div class="card">
+  <div class="hdr"><div class="lbl" id="l-daily"></div><div class="mut" id="dailyReset"></div></div>
+  <div id="qday"></div>
+</div>
+<div class="card wide">
+  <div class="hdr"><div class="lbl" id="l-weekly"></div><div class="mut" id="weeklyReset"></div></div>
+  <div id="qweek"></div>
+</div>
+<div class="mut" style="margin-top:12px" id="qhelp"></div>
+</section>
+
+<section class="pane" id="p-rewards">
+<div class="grid">
+  <div class="card"><div class="lbl" id="l-qdone"></div><div class="big" id="qdone">0</div></div>
+  <div class="card"><div class="lbl">XP</div><div class="big" id="xp">0</div></div>
+  <div class="card"><div class="lbl" id="l-level2"></div><div class="big" id="level2">1</div></div>
+  <div class="card"><div class="lbl" id="l-achc"></div><div class="big" id="achc">0</div></div>
+</div>
+<div class="lbl" style="margin-top:22px" id="l-ach"></div>
+<div class="tiers" id="tiers"></div>
+<div class="ach" id="ach"></div>
+<div class="card wide">
+  <div class="lbl" id="l-log"></div>
+  <div id="log" style="margin-top:8px"></div>
+  <div class="mut" id="lognone"></div>
+</div>
+<div class="mut" style="margin-top:12px" id="thelp"></div>
+</section>
+
+<section class="pane" id="p-wrapped">
+<div class="card">
+  <div class="hdr"><div class="lbl" id="l-wr"></div><div class="sumTop"><select id="wrP"></select><span id="wrCustom" style="display:none;gap:6px;align-items:center"><input type="date" class="dm" id="wrFrom"><span>–</span><input type="date" class="dm" id="wrTo"></span></div></div>
+  <div class="wrap-stage">
+    <button class="wrNav dm" id="wrPrev">‹</button>
+    <canvas id="wrCv" width="1080" height="1350"></canvas>
+    <button class="wrNav dm" id="wrNext">›</button>
+  </div>
+  <div class="wrDots" id="wrDots"></div>
+  <div class="sumTop" style="justify-content:center;margin-top:10px"><button class="dm" id="wrSave"></button><button class="dm" id="wrAll"></button><button class="dm" id="wrCopy"></button></div>
+  <div class="mut" id="wrNote" style="margin-top:10px;font-size:13px;text-align:center"></div>
+</div>
+</section>
+<section class="pane" id="p-history">
+<div class="card">
+  <div class="lbl" id="l-hist"></div>
+  <div class="chart" id="chart"></div>
+  <div class="legend" id="legend"></div>
+</div>
+<div class="card wide">
+  <div class="lbl" id="l-games"></div>
+  <div class="gsum"><div><b id="gcount">0</b><span id="l-gcount"></span></div><div><b id="gbest">0</b><span id="l-gbest"></span></div><div><b id="gavg">0</b><span id="l-gavg"></span></div></div>
+  <div id="glist"></div>
+  <div class="mut" id="gnone"></div>
+  <div class="mut" style="margin-top:10px" id="ghelp"></div>
+</div>
+<div class="card wide">
+  <div class="lbl" id="l-obs"></div>
+  <div class="tools"><input type="text" id="obsUrl" readonly><button id="obsCopy"></button><a class="btn" id="obsTest" target="_blank"></a></div>
+  <div class="mut" style="margin-top:8px" id="obsHelp"></div>
+</div>
+<div class="card wide" id="twCard" style="display:none">
+  <div class="hdr"><div class="lbl" id="l-tw"></div><div id="twState" class="mut"></div></div>
+  <div class="tools" style="margin-top:10px"><button id="twLogin" class="twBtn"></button><button id="twOut"></button></div>
+  <div id="twDevice" class="twDevice" style="display:none"><div id="twDevHelp"></div><div class="twCode" id="twCode"></div><div class="tools"><a class="btn twBtn" id="twOpen" target="_blank" rel="noopener"></a><button id="twCancel"></button></div></div>
+  <div id="twFeat" class="twFeat" style="display:none">
+    <label><input type="checkbox" id="twF-command"><span id="twL-command"></span></label>
+    <label><input type="checkbox" id="twF-drops"><span id="twL-drops"></span></label>
+    <label><input type="checkbox" id="twF-records"><span id="twL-records"></span></label>
+    <label><input type="checkbox" id="twF-bets"><span id="twL-bets"></span></label>
+    <label><span id="twL-lang"></span> <select id="twLang"><option value="" id="twLangAuto"></option><option value="cs">Čeština</option><option value="en">English</option></select></label>
+  </div>
+  <div id="twBets" class="mut" style="display:none;margin-top:8px"><div id="twRound"></div><div id="twWins"></div></div>
+  <div id="twCid" style="display:none;margin-top:12px"><div class="mut" id="twCidHelp" style="font-size:13px"></div><div class="tools" style="margin-top:6px"><input type="text" id="twCidIn" placeholder="Client ID"><button id="twCidSave"></button></div><div class="mut" id="twCidNote" style="font-size:13px"></div></div>
+  <div class="mut" style="margin-top:10px;font-size:13px" id="twHelp"></div>
+  <details class="twGuide" id="twGuideBox"><summary id="twGuideT"></summary><div id="twGuide"></div></details>
+</div>
+<div class="card wide">
+  <div class="lbl" id="l-bak"></div>
+  <div class="tools">
+    <a class="btn" href="/api/export?format=json" id="exJson"></a>
+    <a class="btn" href="/api/export?format=csv" id="exCsv"></a>
+    <a class="btn" href="/api/export?format=drops" id="exDrops"></a>
+    <button class="danger" id="imBtn"></button><input type="file" id="imFile" accept=".json,application/json" style="display:none">
+    <span class="mut" id="imNote"></span>
+  </div>
+  <div class="mut" style="margin-top:8px" id="bakHelp"></div>
+</div>
+</section>
+</main>
+<div class="modal" id="modal"><div class="mbox" role="dialog" aria-modal="true">
+  <div class="hdr"><h2 id="mTitle"></h2><button id="mClose">✕</button></div>
+  <div class="mut" id="mSub" style="margin-bottom:10px"></div>
+  <div id="mList"></div>
+  <div class="mut" style="margin-top:10px" id="mHelp"></div>
+</div></div>
+<script src="/sound.js"></script>
+<script>
+(function(){
+var LSL=null;try{LSL=localStorage.getItem("cc-lang")}catch(e){}
+var cs=LSL?LSL==="cs":(navigator.language||"en").toLowerCase().indexOf("cs")===0;
+document.documentElement.lang=cs?"cs":"en";
+var T=cs?{pace:"Tempo",pNow:"chestek/min teď",pAvg:"chestek/min průměr",pGame:"chestek na hru",pLen:"průměrná délka hry",running:"hra běží",vsAvg:"oproti průměru",paceIdle:"Tempo se měří od první chestky hry do jejího uložení.",luck:"Pech a štěstí",noTreasure:"chestek bez pokladu",avgIs:"průměr 1 poklad na",overAvg:"nad průměrem",underAvg:"pod průměrem",lkDry:"nejdelší série bez pokladu",estNote:"odhad, kdy padne další poklad",estShort:"Odhad",luckEmpty:"Zatím tu nic není. Čísla se ukážou po první chestce.",luckHelp:"Každá chestka má stejnou šanci, takže odhad platí vždy od teď, i když máš zrovna pech: s 50% šancí padne poklad do {m} chestek, s 90% do {p}.",nextIn:"≈ za",aroundNo:"kolem chestky č.",until:"do č.",nextMood:"další asi za",unlucky:"😬 Máš pech, poklad už by měl padnout",lucky:"😎 Zatím v normě",over:"nad průměrem",under:"pod průměrem",chW:"chestek",avg:"v průměru",within:"do",longest:"nejdelší bez dropu",obs:"Overlay pro OBS",obsCopy:"Kopírovat",obsCopied:"Zkopírováno ✓",obsTest:"Náhled oslavy",obsHelp:"V OBS přidej zdroj Prohlížeč (Browser), vlož tuto adresu a nastav šířku 1920 a výšku 1080. Pozadí je průhledné. Volby za adresou: &scale=1.5 (velikost), &pos=br (roh: bl, br, tl, tr), &only=game (jen počet ve hře), &sound=1 (zvuky dropů, rekordů a milníků i ve streamu), &volume=40 (hlasitost 0 až 100).",bak:"Export a záloha",exJson:"⬇ Záloha (JSON)",exCsv:"⬇ Hry (CSV)",exDrops:"⬇ Poklady (CSV)",imBtn:"⬆ Obnovit zálohu",imSure:"Přepsat všechna data? Klikni znovu",imOk:"Záloha obnovena ✓",imBad:"Tohle není záloha Chest Counteru",bakHelp:"Záloha (JSON) obsahuje úplně všechno a jde z ní data obnovit. CSV otevřeš v Excelu. Obnovení přepíše současná data, klávesové zkratky zůstanou.",yes:"✅ Padl",no:"Nepadl",allFound:"Máš už všechny",tokFull:"Token už padl",endGame:"💾 Uložit hru",endTip:"Uloží aktuální hru do historie a začne novou (stejně jako podržení +1)",endDone:"Hra uložena ✓",noDrop:"nic nepadlo",chestsW:"chestek",mTitle:"Poklady ve hře",mSub:"chestek",mHelp:"Zapiš, co ti v této hře padlo. Promítne se to i do záložky Poklady.",gLoot:"Co v této hře padlo za poklady",games2:"Poslední hry",gEnter:"Napiš počet chestek a stiskni Enter",gMinus:"Odebrat chestku z této hry",gPlus:"Přidat chestku k této hře",gDel:"Smazat celou hru (i její chestky z celkového počtu)",gSure:"Smazat?",anyRow:"Jakýkoli poklad",ghelp:"U každé hry můžeš přidat nebo odebrat chestku (změní se i celkový počet a den) , nebo rovnou napsat číslo a dát Enter (změní se i celkový počet a den), nebo celou hru smazat (dvojklik na koš).",treasure:"Poklady",tstat:"Token (free item shop)",tActive:"✅ Free item shop aktivní do ",tNone:"Žádný aktivní token",tCount:"Tokenů celkem: ",anyFound:"Poklady celkem",anySince:"Chestek od posledního pokladu",anyExp:"Čekaný počet pokladů",cat:"Kategorie",found:"Padlo",odds:"Šance 1 :",since:"Chestek od dropu",add:"+ Padlo",undo:"−",chance:"šance, že už to padlo",unknown:"šance neznámá",tlog:"Zapsané dropy",tlognone:"Zatím nic nezapsáno. Když ti z chestky padne poklad, klikni u něj na + Padlo.",trhelp:"Šance jsou z herní stránky pokladů a jdou přepsat (prázdné pole = výchozí). Token = Pirate Shop Access, dává 14 dní free item shopu. Čekaný počet = chestky × šance; víc nalezených než čekaných znamená štěstí. Šance na jakýkoli poklad se počítá sama jako ve hře: kategorie, kde už máš všechny kusy (např. 5 / 5 krumpáčů), se nepočítají, takže z 1:62 může být třeba 1:123.",dropAt:"u chestky č. ",qdone:"Splněné úkoly",overview:"Přehled",quests:"Úkoly",rewards:"Achievementy",history:"Historie",total:"Celkem chestek",today:"Dnes",session:"Aktuální hra",tokens:"Token",level:"Level",xpOf:"XP",lvlNext:"do dalšího levelu",next:"Další achievement",hist:"Posledních 14 dní",ach:"Achievementy",achc:"Achievementy",games:"Odehrané hry",gcount:"Her",gbest:"Nejlepší",gavg:"Průměr",gnone:"Zatím žádná uložená hra. Podrž tlačítko +1 pro ukončení hry.",live:"Živě připojeno",off:"Odpojeno – znovu se připojuji…",done:"Všechny achievementy splněny 🎉",left:"zbývá",qsum:"Úkoly",daily:"Denní úkoly",weekly:"Týdenní úkoly",resetIn:"nové za",log:"Získané achievementy a úkoly",lognone:"Zatím nic. První dostaneš za první chestku.",qhelp:"Úkoly se plní samy podle počítaných chestek a uložených her (podržením +1). Odměna se připíše hned, jak je úkol splněný.",thelp:"XP dávají achievementy (chestky, hry, rekordy, herní dny, poklady) a splněné úkoly. XP se počítají vždy z aktuálních chestek a her, takže smazání hry nebo −1 je zase ubere.",ach1:"Achievement",quest1:"Úkol",h:"h",m:"min",d:"d",doneQ:"hotovo",tiers:["Běžný","Vzácný","Epický","Legendární"],demo:"👁 Náhled",demoTxt:"Náhodná data jen na ukázku. Tvoje data se nemění a přidávání i odebírání je zamčené.",demoConn:"Náhled, náhodná data",demoNew:"🎲 Jiná data",demoOff:"Vypnout náhled",demoTip:"Ukáže stránku s náhodnými statistikami, tvoje data zůstanou beze změny",sum:"Souhrn dne",sumSave:"⬇ Uložit obrázek",sumCopy:"📋 Kopírovat",sumCopied:"Zkopírováno ✓",sumNote:"Obrázek můžeš sdílet třeba na Discordu nebo na sítích. Vyber den, ukáže se přesně to, co se uloží.",sumToday:"Dnes",sumTitle:"Souhrn dne",sumChests:"chestek",sumGames:"her",sumBest:"nejlepší hra",sumTime:"odehráno",sumAvg:"průměr na hru",sumDrops:"Poklady",sumNone:"Tentokrát nic nepadlo",sumLuck:"Štěstí",sumVs:"oproti průměru",sumFew:"na srovnání je potřeba aspoň {o} chestek za den",sumLevel:"Level",sumTotal:"celkem chestek",sumEmpty:"Zatím žádný den s chestkami.",luckCmp:"štěstí oproti průměru",luckMore:"máš o {p} % větší štěstí než průměr",luckLess:"máš o {p} % menší štěstí než průměr",luckSame:"máš přesně průměrné štěstí",luckOf:"{f} pokladů, čekáno {e}",luckFew:"zatím málo dat",snd:"🔊 Zvuky",sndVol:"Hlasitost zvuků (všechny efekty jsou srovnané na stejnou hlasitost)",sndOff:"🔇 Zvuky",sndTip:"Krátký zvuk při +1, epický při vzácném dropu, rekordu a milníku. Klikni pro vypnutí / zapnutí. Prohlížeč pustí zvuk až po prvním kliknutí kamkoli na stránku.",record:"Nový rekord hry!",recordSub:"{n} chestek v jedné hře (předtím {p})",milestone:"{n}. chestka!",milestoneSub:"Milník celkem",wrapped:"Wrapped",wr:"Chest Wrapped",wrCustom:"Vlastní období (třeba sezóna)…",wrYear:"Celý rok",wrSave:"⬇ Uložit snímek",wrAll:"⬇ Uložit všechny",wrCopy:"📋 Kopírovat",wrNote:"Klikni na obrázek nebo použij šipky. Každý snímek je obrázek 1080 × 1350 připravený na Instagram, TikTok nebo Discord.",wrEmpty:"V tomhle období nejsou žádné chestky.",wrHead:"CHEST WRAPPED",wrIntro:"Tvoje období v číslech",wrOpened:"Otevřel jsi",wrIn:"za {d} dní hraní · {g} her",wrMore:"o {p} % víc než v předchozím období",wrLess:"o {p} % míň než v předchozím období",wrSame:"stejně jako v předchozím období",wrBestDay:"Tvůj nejlepší den",wrBestGame:"Nejlepší hra",wrTreasures:"Poklady",wrFound:"pokladů",wrRarest:"Nejvzácnější úlovek",wrNoDrops:"Tentokrát nic nepadlo. Příště to vyjde!",wrLuck:"Štěstí",wrLuckSub:"oproti průměru",wrLuckOf:"{f} pokladů, průměrně by jich padlo {e}",wrLuckFew:"Na srovnání štěstí bylo v tomhle období málo chestek.",wrStyle:"Tvůj styl",wrFavDay:"Nejvíc lootuješ",wrFavHour:"Nejčastěji kolem",wrAvgGame:"Průměrná hra",wrPlayed:"Odehráno celkem",wrStreak:"Nejdelší série",wrStreakD:"dní v řadě",wrPersona:"Tvoje lovecká osobnost",wrSummary:"Shrnutí",chests2:"chestek",days2:"dní",games2b:"her",wdays:["pondělí","úterý","středa","čtvrtek","pátek","sobota","neděle"],wdaysIn:["v pondělí","v úterý","ve středu","ve čtvrtek","v pátek","v sobotu","v neděli"],persona:{legend:["Legenda ostrova","Padl ti {r}. Tohle se povede jen hrstce hráčů."],lucky:["Šťastlivec","Poklady ti padaly o {p} % častěji než průměrně."],loyal:["Věrný lovec","{s} dní v řadě na ostrově. Tomu se říká oddanost."],night:["Noční lovec","Nejvíc lootuješ po desáté večer, když ostatní spí."],cleaner:["Vysavač mapy","{n} chestek v jedné hře. Po tobě nezůstalo nic."],marathon:["Maratonec","Průměrná hra ti trvá {m} minut. Ty to nevzdáváš."],sprinter:["Sprinter","{x} chestek na hru. Rychle dovnitř, rychle ven."],explorer:["Průzkumník","Každá chestka se počítá a ty jsi jich otevřel {n}."]},tw:"Twitch chat",twOff:"Nepřipojeno",twOn:"✅ Připojeno jako @{l}",twConnecting:"Připojuji se…",twWaiting:"Čekám na potvrzení na Twitchi…",twErr:"Chyba",twErrs:{"no-client-id":"chybí Client ID","token":"přihlášení vypršelo, připoj se znovu","expired":"kód vypršel, zkus to znovu"},twLogin:"Připojit Twitch",twLogout:"Odpojit",twSure:"Opravdu odpojit?",twCancel:"Zrušit",twOpenBtn:"Otevřít twitch.tv/activate",twDevHelp:"Na Twitchi (přihlášený za svůj kanál) zadej tento kód:",twF:{command:"!chests v chatu (statistiky pro diváky)",drops:"Oznámit drop pokladu do chatu",records:"Oznámit rekordy a milníky",bets:"Tipovačka: diváci tipují (!tip číslo), za kolik chestek padne gizmo"},twRoundOpen:"🎯 Tipy otevřené: {n} tipů, zavře se za {l} chestky",twRoundClosed:"🔒 Tipy zavřené ({n}), čeká se na gizmo",twTop:"🏆 Nejlepší tipéři",twNoWins:"Zatím nikdo nevyhrál.",twHelp:"Volitelné. Píše do chatu tvým vlastním účtem jen ve tvém kanálu. Plugin dostane jen oprávnění číst a psát chat, přihlášení zůstává jen v tomhle počítači a nikdy není v záloze. Odpojit můžeš kdykoli.",twCidHelp:"Twitch Client ID tvé vlastní Twitch aplikace. Jak ji vytvořit, najdeš v návodu níž (krok 1).",twCidSave:"Uložit",orphTxt:"{n} zapsaných pokladů nepatří k žádné hře (zapsané mimo hru ve starší verzi nebo zbylé po smazané hře). Počítají se do statistik.",orphBtn:"Smazat poklady bez hry",orphSure:"Opravdu smazat? Klikni znovu",twLangAuto:"Podle pluginu",langTip:"Jazyk celého pluginu (stránka, klávesy, overlay, Twitch)",recK:{game:["Nový rekord hry!","{n} chestek v jedné hře (předtím {p})","🏆"],day:["Denní rekord!","dnes už {n} chestek (předtím {p})","🔥"],week:["Týdenní rekord!","{n} chestek za tento týden (předtím {p})","📈"],loot:["Rekord v pokladech!","{n} pokladů v jedné hře (předtím {p})","💰"],pace:["Nejrychlejší hra!","{n} chestek za minutu (předtím {p})","⚡"]},ms:"Milníky a rekordy",msNextT:"Další milník: {m}. chestka · zbývá {l}",msDone:"Dosažené milníky",msRecT:"Osobní rekordy",recL:{game:["🏆 Nejlepší hra","chestek"],day:["🔥 Nejlepší den","chestek"],week:["📈 Nejlepší týden","chestek"],loot:["💰 Nejvíc pokladů ve hře","pokladů"],pace:["⚡ Nejrychlejší hra","chestek/min"]},recPrev:"předtím",recWeekOf:"od",msNoMs:"První milník je 50. chestka.",msNoRec:"Rekordy se ukážou, až budeš mít první chestky a uloženou hru (podržením +1). Oslava přijde, když překonáš rekord.",msBest:"🏆 Rekord",msChests:"chestek",twLang:"Jazyk zpráv v chatu:",twGuideT:"📖 Návod krok za krokem: od vytvoření Twitch aplikace po připojení",twGuide:"<h4>Krok 1: Vytvoř si Twitch aplikaci (jen jednou)</h4><p>Každý streamer si vytvoří vlastní Twitch aplikaci. Je to zdarma a zabere to pár minut. Díky tomu plugin nepotřebuje žádný cizí server a přihlášení zůstává jen u tebe.</p><ol><li>Otevři <a href=\"https://dev.twitch.tv/console/apps/create\" target=\"_blank\" rel=\"noopener\">dev.twitch.tv/console</a> a přihlas se svým Twitch účtem. Twitch chce mít na účtu zapnuté dvoufázové ověření (Nastavení → Zabezpečení a soukromí).</li><li>Klikni na <b>Register Your Application</b> a vyplň:<ul><li><b>Name</b>: cokoli unikátního, třeba ChestCounter-tvůjnick</li><li><b>OAuth Redirect URLs</b>: <code>http://localhost</code></li><li><b>Category</b>: <b>Chat Bot</b></li><li><b>Client Type</b>: <b>Public</b></li></ul></li><li>Klikni na <b>Create</b>. V seznamu aplikací u ní klikni na <b>Manage</b> a zkopíruj <b>Client ID</b> (dlouhý řetězec písmen a čísel).</li></ol><h4>Krok 2: Vlož Client ID</h4><ol><li>Tady na stránce vlož Client ID do pole <b>Client ID</b> pod tlačítkem.</li><li>Klikni na <b>Uložit</b>. Objeví se „Uloženo ✓“ a tlačítko <b>Připojit Twitch</b> půjde stisknout.</li></ol><h4>Krok 3: Připoj svůj kanál</h4><ol><li>Klikni na <b>Připojit Twitch</b>. Ukáže se krátký kód.</li><li>Klikni na <b>Otevřít twitch.tv/activate</b>, přihlas se účtem svého kanálu, opiš kód a potvrď <b>Authorize</b>.</li><li>Za pár sekund se nahoře objeví <b>✅ Připojeno jako @tvůjkanál</b> a do chatu přijde první zpráva. Hotovo.</li></ol><h4>Krok 4: Vyber, co má plugin dělat</h4><ol><li>Zaškrtni funkce: příkaz !chests, oznámení dropů, rekordy a milníky, tipovačka na gizmo.</li><li>Vyber jazyk zpráv v chatu (Čeština / English).</li></ol><h4>Příkazy pro diváky</h4><ul><li><code>!chests</code> (taky <code>!chestky</code>, <code>!truhly</code>): kolik chestek je dnes, v aktuální hře a celkem, tvůj level a poslední poklad.</li><li><code>!tip číslo</code>: tip, za kolik chestek padne další gizmo. Každý divák má jeden tip a tipy se zavřou po 3 chestkách od začátku kola. Kdo je nejblíž, vyhrává bod.</li><li><code>!tipy</code> (taky <code>!tips</code>): stav tipovačky a nejlepší tipéři.</li></ul><p>Plugin sám oznámí do chatu drop pokladu (token jako JACKPOT), nový rekord hry a milníky. Na stejný příkaz odpoví nejvýš jednou za 10 sekund, aby chat nespamoval.</p><h4>Když něco nejde</h4><ul><li><b>Zprávy jsou pod mým jménem:</b> to je v pořádku, plugin píše tvým vlastním účtem.</li><li><b>Nemůžu psát do chatu:</b> plugin psaní neblokuje. Když v okně chatu chybí políčko na psaní (třeba dok „Stream Chat“ v OBS), je to okno jen na čtení. Přihlas se v něm k Twitchi, nebo otevři chat na twitch.tv.</li><li><b>Kód vypršel:</b> klikni znovu na Připojit Twitch.</li><li><b>Chci to vypnout:</b> klikni na Odpojit. Přístup jde zrušit i na twitch.tv v Nastavení → Propojení.</li></ul>",twCidOk:"Uloženo ✓",twCidBad:"Neplatné Client ID",gDur:"Jak dlouho hra trvala (od první chestky po uložení)",gDurUnk:"Délka neznámá (hra uložená před verzí 1.2.0 nebo upravená ručně)"}
+:{pace:"Pace",pNow:"chests/min now",pAvg:"chests/min average",pGame:"chests per game",pLen:"average game length",running:"game running",vsAvg:"vs. average",paceIdle:"Pace is measured from a game's first chest until it is saved.",luck:"Bad luck & good luck",noTreasure:"chests without a treasure",avgIs:"average 1 treasure per",overAvg:"over average",underAvg:"under average",lkDry:"longest run without treasure",estNote:"estimate for the next treasure",estShort:"Estimate",luckEmpty:"Nothing here yet. The numbers show up after your first chest.",luckHelp:"Every chest has the same chance, so the estimate always counts from now, even on a dry run: 50 % chance of a treasure within {m} chests, 90 % within {p}.",nextIn:"≈ in",aroundNo:"around chest #",until:"by #",nextMood:"next in about",unlucky:"😬 Unlucky, a treasure is overdue",lucky:"😎 Within normal",over:"over average",under:"under average",chW:"chests",avg:"on average",within:"within",longest:"longest without",obs:"OBS overlay",obsCopy:"Copy",obsCopied:"Copied ✓",obsTest:"Preview celebration",obsHelp:"In OBS add a Browser source, paste this address and set width 1920 and height 1080. The background is transparent. Options after the address: &scale=1.5 (size), &pos=br (corner: bl, br, tl, tr), &only=game (just the game count), &sound=1 (drop, record and milestone sounds on stream), &volume=40 (volume 0 to 100).",bak:"Export & backup",exJson:"⬇ Backup (JSON)",exCsv:"⬇ Games (CSV)",exDrops:"⬇ Treasures (CSV)",imBtn:"⬆ Restore backup",imSure:"Overwrite all data? Click again",imOk:"Backup restored ✓",imBad:"This is not a Chest Counter backup",bakHelp:"The backup (JSON) holds everything and can be restored. CSV opens in Excel. Restoring replaces the current data; hotkeys stay.",yes:"✅ Dropped",no:"Not yet",allFound:"You have them all",tokFull:"Token already dropped",endGame:"💾 Save game",endTip:"Saves the current game to the history and starts a new one (same as holding +1)",endDone:"Game saved ✓",noDrop:"no treasure",chestsW:"chests",mTitle:"Treasures in this game",mSub:"chests",mHelp:"Log what dropped in this game. It also shows up in the Treasures tab.",gLoot:"Treasures that dropped in this game",games2:"Recent games",gEnter:"Type the chest count and press Enter",gMinus:"Remove a chest from this game",gPlus:"Add a chest to this game",gDel:"Delete the whole game (its chests leave the total too)",gSure:"Delete?",anyRow:"Any treasure",ghelp:"For each game you can add or remove a chest, or type a number and press Enter (the total and that day change too), or delete the whole game (click the bin twice).",treasure:"Treasures",tstat:"Token (free item shop)",tActive:"✅ Free item shop active until ",tNone:"No active token",tCount:"Tokens total: ",anyFound:"Treasures found",anySince:"Chests since last treasure",anyExp:"Expected treasures",cat:"Category",found:"Found",odds:"Odds 1 in",since:"Chests since drop",add:"+ Found",undo:"−",chance:"chance it should have dropped",unknown:"odds unknown",tlog:"Logged drops",tlognone:"Nothing logged yet. When a chest drops a treasure, click + Found next to it.",trhelp:"Odds come from the in-game treasure page and can be changed (empty = default). Token = Pirate Shop Access, gives 14 days of free item shop. Expected = chests × odds; finding more than expected means you are lucky. The any-treasure odds work like in the game: categories you already have all of (e.g. 5 / 5 pickaxes) no longer count, so 1:62 can become 1:123.",dropAt:"at chest #",qdone:"Quests done",overview:"Overview",quests:"Quests",rewards:"Achievements",history:"History",total:"Total chests",today:"Today",session:"Current game",tokens:"Token",level:"Level",xpOf:"XP",lvlNext:"to next level",next:"Next achievement",hist:"Last 14 days",ach:"Achievements",achc:"Achievements",games:"Finished games",gcount:"Games",gbest:"Best",gavg:"Average",gnone:"No saved games yet. Hold the +1 button to end a game.",live:"Live",off:"Disconnected – reconnecting…",done:"All achievements unlocked 🎉",left:"to go",qsum:"Quests",daily:"Daily quests",weekly:"Weekly quests",resetIn:"new in",log:"Achievements and quests earned",lognone:"Nothing yet. You get the first one for your first chest.",qhelp:"Quests complete on their own from counted chests and saved games (hold +1). The reward is added as soon as a quest is done.",thelp:"Achievements (chests, games, records, days played, treasures) and finished quests give XP. XP always follow your current chests and games, so deleting a game or −1 takes them away again.",ach1:"Achievement",quest1:"Quest",h:"h",m:"min",d:"d",doneQ:"done",tiers:["Common","Rare","Epic","Legendary"],demo:"👁 Preview",demoTxt:"Random data just for show. Your data doesn't change and adding or removing is locked.",demoConn:"Preview, random data",demoNew:"🎲 New data",demoOff:"Turn preview off",demoTip:"Shows the page with random stats, your data stays as it is",sum:"Day summary",sumSave:"⬇ Save image",sumCopy:"📋 Copy",sumCopied:"Copied ✓",sumNote:"Share the image on Discord or social media. Pick a day; what you see is exactly what gets saved.",sumToday:"Today",sumTitle:"Day summary",sumChests:"chests",sumGames:"games",sumBest:"best game",sumTime:"played",sumAvg:"per game",sumDrops:"Treasures",sumNone:"Nothing dropped this time",sumLuck:"Luck",sumVs:"vs. average",sumFew:"needs at least {o} chests in a day to compare",sumLevel:"Level",sumTotal:"chests total",sumEmpty:"No day with chests yet.",luckCmp:"luck vs. average",luckMore:"you are {p} % luckier than average",luckLess:"you are {p} % less lucky than average",luckSame:"exactly average luck",luckOf:"{f} treasures, {e} expected",luckFew:"not much data yet",snd:"🔊 Sounds",sndVol:"Sound volume (all effects are levelled to the same loudness)",sndOff:"🔇 Sounds",sndTip:"A short sound on +1, an epic one on a rare drop, record and milestone. Click to turn on / off. The browser plays sound only after your first click anywhere on the page.",record:"New game record!",recordSub:"{n} chests in one game (was {p})",milestone:"Chest #{n}!",milestoneSub:"Total milestone",wrapped:"Wrapped",wr:"Chest Wrapped",wrCustom:"Custom range (e.g. a season)…",wrYear:"Whole year",wrSave:"⬇ Save slide",wrAll:"⬇ Save all",wrCopy:"📋 Copy",wrNote:"Click the picture or use the arrows. Every slide is a 1080 × 1350 image ready for Instagram, TikTok or Discord.",wrEmpty:"No chests in this period.",wrHead:"CHEST WRAPPED",wrIntro:"Your period in numbers",wrOpened:"You opened",wrIn:"over {d} days of play · {g} games",wrMore:"{p} % more than the period before",wrLess:"{p} % less than the period before",wrSame:"same as the period before",wrBestDay:"Your best day",wrBestGame:"Best game",wrTreasures:"Treasures",wrFound:"treasures",wrRarest:"Rarest catch",wrNoDrops:"Nothing dropped this time. Next time!",wrLuck:"Luck",wrLuckSub:"vs. average",wrLuckOf:"{f} treasures, {e} on average",wrLuckFew:"Not enough chests in this period to compare luck.",wrStyle:"Your style",wrFavDay:"You loot most on",wrFavHour:"Usually around",wrAvgGame:"Average game",wrPlayed:"Played in total",wrStreak:"Longest streak",wrStreakD:"days in a row",wrPersona:"Your hunter personality",wrSummary:"Summary",chests2:"chests",days2:"days",games2b:"games",wdays:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],wdaysIn:["Mondays","Tuesdays","Wednesdays","Thursdays","Fridays","Saturdays","Sundays"],persona:{legend:["Island Legend","You got {r}. Only a handful of players ever do."],lucky:["Lucky One","Treasures dropped {p} % more often than average."],loyal:["Loyal Hunter","{s} days in a row on the island. That's dedication."],night:["Night Hunter","You loot most after 10 pm while others sleep."],cleaner:["Map Cleaner","{n} chests in one game. Nothing was left."],marathon:["Marathoner","Your average game lasts {m} minutes."],sprinter:["Sprinter","{x} chests per game. In and out."],explorer:["Explorer","Every chest counts and you opened {n}."]},tw:"Twitch chat",twOff:"Not connected",twOn:"✅ Connected as @{l}",twConnecting:"Connecting…",twWaiting:"Waiting for you to confirm on Twitch…",twErr:"Error",twErrs:{"no-client-id":"Client ID missing","token":"sign-in expired, connect again","expired":"the code expired, try again"},twLogin:"Connect Twitch",twLogout:"Disconnect",twSure:"Really disconnect?",twCancel:"Cancel",twOpenBtn:"Open twitch.tv/activate",twDevHelp:"On Twitch (signed in as your channel) enter this code:",twF:{command:"!chests in chat (stats for viewers)",drops:"Announce treasure drops in chat",records:"Announce records and milestones",bets:"Guessing game: viewers guess (!tip number) in how many chests the gizmo drops"},twRoundOpen:"🎯 Tips open: {n} tips, closes in {l} chests",twRoundClosed:"🔒 Tips closed ({n}), waiting for the gizmo",twTop:"🏆 Best guessers",twNoWins:"Nobody has won yet.",twHelp:"Optional. Posts with your own account in your own channel only. The plugin only gets permission to read and write chat; the sign-in stays on this computer and is never in a backup. Disconnect any time.",twCidHelp:"The Client ID of your own Twitch app. The guide below shows how to create one (step 1).",twCidSave:"Save",orphTxt:"{n} logged treasures belong to no game (logged outside a game in an older version, or left from a deleted game). They still count in your stats.",orphBtn:"Delete treasures without a game",orphSure:"Really delete? Click again",twLangAuto:"Same as the plugin",langTip:"Language of the whole plugin (page, keys, overlay, Twitch)",recK:{game:["New game record!","{n} chests in one game (was {p})","🏆"],day:["Daily record!","{n} chests today (was {p})","🔥"],week:["Weekly record!","{n} chests this week (was {p})","📈"],loot:["Treasure record!","{n} treasures in one game (was {p})","💰"],pace:["Fastest game!","{n} chests per minute (was {p})","⚡"]},ms:"Milestones & records",msNextT:"Next milestone: chest #{m} · {l} to go",msDone:"Milestones reached",msRecT:"Personal records",recL:{game:["🏆 Best game","chests"],day:["🔥 Best day","chests"],week:["📈 Best week","chests"],loot:["💰 Most treasures in a game","treasures"],pace:["⚡ Fastest game","chests/min"]},recPrev:"was",recWeekOf:"from",msNoMs:"The first milestone is chest #50.",msNoRec:"Records show up once you have chests and a saved game (hold +1). You get a celebration when you beat one.",msBest:"🏆 Record",msChests:"chests",twLang:"Chat message language:",twGuideT:"📖 Step-by-step guide: from creating the Twitch app to connecting",twGuide:"<h4>Step 1: Create a Twitch app (once)</h4><p>Every streamer creates their own Twitch app. It's free and takes a few minutes, so the plugin needs no third-party server and your sign-in stays with you.</p><ol><li>Open <a href=\"https://dev.twitch.tv/console/apps/create\" target=\"_blank\" rel=\"noopener\">dev.twitch.tv/console</a> and sign in with your Twitch account. Twitch requires two-factor authentication on the account (Settings → Security and Privacy).</li><li>Click <b>Register Your Application</b> and fill in:<ul><li><b>Name</b>: anything unique, e.g. ChestCounter-yournick</li><li><b>OAuth Redirect URLs</b>: <code>http://localhost</code></li><li><b>Category</b>: <b>Chat Bot</b></li><li><b>Client Type</b>: <b>Public</b></li></ul></li><li>Click <b>Create</b>. In the app list click <b>Manage</b> and copy the <b>Client ID</b> (a long string of letters and numbers).</li></ol><h4>Step 2: Paste the Client ID</h4><ol><li>On this page paste it into the <b>Client ID</b> field below the button.</li><li>Click <b>Save</b>. You see \"Saved ✓\" and <b>Connect Twitch</b> becomes clickable.</li></ol><h4>Step 3: Connect your channel</h4><ol><li>Click <b>Connect Twitch</b>. A short code shows up.</li><li>Click <b>Open twitch.tv/activate</b>, sign in with your channel account, enter the code and confirm <b>Authorize</b>.</li><li>After a few seconds you see <b>✅ Connected as @yourchannel</b> at the top and the first message appears in chat. Done.</li></ol><h4>Step 4: Choose what the plugin does</h4><ol><li>Tick the features: !chests command, drop announcements, records and milestones, gizmo guessing game.</li><li>Pick the chat message language (Čeština / English).</li></ol><h4>Commands for viewers</h4><ul><li><code>!chests</code>: chests today, in this game and in total, your level and the last treasure.</li><li><code>!tip number</code>: guess in how many chests the next gizmo drops. One guess per viewer; guesses close 3 chests after the round starts. The closest guess wins a point.</li><li><code>!tips</code>: guessing game status and best guessers.</li></ul><p>The plugin also announces treasure drops (the token as a JACKPOT), new game records and milestones. It answers the same command at most once every 10 seconds so it never spams.</p><h4>If something doesn't work</h4><ul><li><b>Messages show under my name:</b> that's expected, the plugin posts with your own account.</li><li><b>I can't type in chat:</b> the plugin never blocks typing. If your chat window has no input box (for example the \"Stream Chat\" dock in OBS), that window is read-only. Sign in to Twitch there or open chat on twitch.tv.</li><li><b>The code expired:</b> click Connect Twitch again.</li><li><b>I want to turn it off:</b> click Disconnect. You can also revoke access on twitch.tv under Settings → Connections.</li></ul>",twCidOk:"Saved ✓",twCidBad:"Invalid Client ID",gDur:"How long the game lasted (first chest to save)",gDurUnk:"Length unknown (saved before 1.2.0 or edited by hand)"};
+function $(id){return document.getElementById(id)}
+function txt(id,v){$(id).textContent=v}
+["overview","treasure","quests","rewards","history"].forEach(function(k){txt("tb-"+k,T[k])});
+txt("l-total",T.total);txt("l-today",T.today);txt("l-session",T.session);txt("l-tokens",T.tokens);txt("l-tokens3",T.tokens);txt("l-qdone",T.qdone);txt("l-tstat",T.tstat);
+txt("l-anyFound",T.anyFound);txt("l-anySince2",T.anySince);txt("l-anyExp",T.anyExp);txt("h-cat",T.cat);txt("h-found",T.found);txt("h-odds",T.odds);txt("h-since",T.since);
+txt("l-tlog",T.tlog);txt("orphBtn",T.orphBtn);txt("anyName",T.anyRow);
+$("anyOdds").onchange=function(){var v=$("anyOdds").value;api({cmd:"odds",id:"any",odds:v===""?null:Number(v)})};txt("tlognone",T.tlognone);txt("trhelp",T.trhelp);
+txt("l-level",T.level);txt("l-level2",T.level);txt("l-achc",T.achc);txt("l-next",T.next);txt("l-qsum",T.qsum);
+txt("l-daily",T.daily);txt("l-weekly",T.weekly);txt("qhelp",T.qhelp);txt("thelp",T.thelp);txt("l-ach",T.ach);txt("l-log",T.log);txt("lognone",T.lognone);
+txt("l-hist",T.hist);txt("l-games",T.games);txt("l-hist2",T.hist);txt("l-games2",T.games2);txt("gnone2",T.gnone);txt("l-gcount",T.gcount);txt("l-gbest",T.gbest);txt("l-gavg",T.gavg);txt("gnone",T.gnone);txt("ghelp",T.ghelp);
+["pace","pNow","pAvg","pGame","pLen","luck","lkDry","obs","bak","bakHelp","obsHelp","luckEmpty","luckHelp"].forEach(function(k){var el=$("l-"+k)||$(k);if(el)el.textContent=T[k]});
+txt("obsCopy",T.obsCopy);txt("obsTest",T.obsTest);txt("exJson",T.exJson);txt("exCsv",T.exCsv);txt("exDrops",T.exDrops);txt("imBtn",T.imBtn);
+var obsUrl=location.origin+"/overlay?lang="+(cs?"cs":"en");$("obsUrl").value=obsUrl;$("obsTest").href=obsUrl+"&test=gold";
+$("obsCopy").onclick=function(){$("obsUrl").select();try{navigator.clipboard.writeText(obsUrl)}catch(e){document.execCommand("copy")}set($("obsCopy"),T.obsCopied);setTimeout(function(){set($("obsCopy"),T.obsCopy)},2000)};
+var imArm=null;
+$("imBtn").onclick=function(){var b=$("imBtn");if(b.classList.contains("armed")){clearTimeout(imArm);b.classList.remove("armed");set(b,T.imBtn);$("imFile").click()}else{b.classList.add("armed");set(b,T.imSure);imArm=setTimeout(function(){b.classList.remove("armed");set(b,T.imBtn)},4000)}};
+$("imFile").onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){var ok=false;try{JSON.parse(rd.result);ok=true}catch(e){}
+  if(!ok){set($("imNote"),T.imBad);return}
+  if(demo)return;fetch("/api/import",{method:"POST",headers:{"content-type":"application/json"},body:rd.result}).then(function(r){set($("imNote"),r.ok?T.imOk:T.imBad)}).catch(function(){set($("imNote"),T.imBad)});$("imFile").value=""};rd.readAsText(f)};
+if(cs)document.documentElement.lang="cs";
+var loc=cs?"cs-CZ":"en-US";
+var fmt=new Intl.NumberFormat(loc);
+var legendDone=false;
+function chips(drops){
+  var box=document.createElement("span");box.className="chips";var any=false;
+  ((last&&last.treasure&&last.treasure.cats)||[]).forEach(function(cat){
+    var k=(drops||{})[cat.id]||0;if(!k)return;any=true;
+    var c=document.createElement("span");c.className="chip"+(cat.rare?" rare":"");c.style.setProperty("--c",cat.color);c.title=nm(cat);
+    if(cat.rare){var ri=document.createElement("span");ri.className="ri";ri.textContent=cat.icon;c.appendChild(ri);c.appendChild(document.createTextNode((cs?cat.scs:cat.sen)+(k>1?" ×"+k:"")))}
+    else c.textContent=cat.icon+" "+(cs?cat.scs:cat.sen)+(k>1?" ×"+k:"");
+    box.appendChild(c);
+  });
+  if(!any){var n=document.createElement("span");n.className="nodrop";n.textContent=T.noDrop;box.appendChild(n)}
+  return box;
+}
+var ICONS={
+  chests:'<path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 10V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/><rect x="10" y="9" width="4" height="4" rx="1"/>',
+  games:'<path d="M5 21V4"/><path d="M5 4h12l-2.5 4.5L17 13H5"/>',
+  bestGame:'<path d="M12 3c1 3 5.5 5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.2-4.8 0 2.1 1 3.3 2.3 3.3 0-3.2-1-5.5 1-9z"/>',
+  days:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="M8.5 14h2M13.5 14h2M8.5 17h2"/>',
+  treasures:'<path d="M6.5 4h11l3.5 5-9 11L3 9z"/><path d="M3 9h18M12 20 8.5 9l1.5-5M12 20l3.5-11-1.5-5"/>',
+  done:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  trophy:'<path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a3 3 0 0 0 3 4.5M16 6h2.5a3 3 0 0 1-3 4.5M12 13.5V17M8.5 20h7M10 17h4"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+};
+function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[k]||ICONS.chests)+'</svg>'}
+// achievement rarity by how hard it is (its XP)
+var TIER_C=["#9ca3af","#38bdf8","#a78bfa","#facc15"];
+function tier(a){return a.xp>=10000?3:a.xp>=4000?2:a.xp>=1000?1:0}
+var built=false,achEls=[],charts=[],lastKey="",last=null;
+function set(el,v){var s=String(v);if(el.textContent!==s)el.textContent=s}
+function width(el,p){var w=Math.max(0,Math.min(100,p))+"%";if(el.style.width!==w)el.style.width=w}
+function pad(n){return n<10?"0"+n:""+n}
+function key(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function nm(o){return cs?o.cs:o.en}
+function rw(o){return "+"+fmt.format(o.xp)+" XP"}
+
+// tabs
+function showTab(k){
+  if(!$("p-"+k))k="overview";
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===k)});
+  document.querySelectorAll(".pane").forEach(function(p){p.classList.toggle("on",p.id==="p-"+k)});
+  try{history.replaceState(null,"","#"+k)}catch(e){}
+}
+document.querySelectorAll(".tab").forEach(function(b){b.onclick=function(){showTab(b.getAttribute("data-tab"))}});
+showTab((location.hash||"#overview").slice(1));
+window.addEventListener("hashchange",function(){showTab(location.hash.slice(1))});
+
+function build(s){
+  var box=$("ach");
+  s.achievements.forEach(function(a){
+    var d=document.createElement("div");d.className="a";
+    var tr=tier(a);d.className="a t"+tr;d.style.setProperty("--tc",TIER_C[tr]);d.style.order=tr*100+achEls.length;
+    d.innerHTML='<span class="ic">'+svg("lock")+'</span><b></b><small></small><div class="xp"></div><div class="ap"></div><span class="tier"></span>';
+    d.children[5].textContent=T.tiers[tr];
+    d.children[1].textContent=nm(a);
+    d.children[2].textContent=cs?a.dcs:a.den;
+    d.children[3].textContent="+"+fmt.format(a.xp)+" XP";
+    box.appendChild(d);achEls.push(d);
+  });
+  ["chart","chart2"].forEach(function(id){
+    var ch=$(id),bars=[];
+    for(var i=0;i<14;i++){
+      var c=document.createElement("div");c.innerHTML='<span></span><i style="height:0"></i><span></span><span class="dots"></span>';
+      ch.appendChild(c);bars.push(c);
+    }
+    charts.push(bars);
+  });
+  built=true;
+}
+
+// quest rows are rebuilt only when something in them changes (no flicker)
+var qKeys={};
+function questRows(boxId,list,full){
+  var k=JSON.stringify(list.map(function(q){return [q.id,q.progress,q.done]}))+full;
+  if(qKeys[boxId]===k)return;qKeys[boxId]=k;
+  var box=$(boxId);box.textContent="";
+  list.forEach(function(q){
+    var r=document.createElement("div");r.className="q"+(q.done?" done":"");
+    var ic=document.createElement("span");ic.className="ic";ic.style.setProperty("--qc",q.period==="day"?"#f5c542":"#a78bfa");ic.innerHTML=svg(q.done?"done":q.kind);ic.title=q.period==="day"?T.daily:T.weekly;
+    var b=document.createElement("div");b.className="body";
+    var n=document.createElement("div");n.className="nm";n.textContent=nm(q);b.appendChild(n);
+    var bar=document.createElement("div");bar.className="bar";var i=document.createElement("i");i.style.width=(q.done?100:q.progress/q.goal*100)+"%";bar.appendChild(i);b.appendChild(bar);
+    var pr=document.createElement("span");pr.className="pr";pr.textContent=q.done?T.doneQ:fmt.format(q.progress)+" / "+fmt.format(q.goal);
+    r.appendChild(ic);r.appendChild(b);r.appendChild(pr);
+    if(full){var w=document.createElement("span");w.className="rw tok";w.textContent=rw(q);r.appendChild(w)}
+    box.appendChild(r);
+  });
+}
+function until(ms){
+  var m=Math.max(1,Math.ceil(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;
+  if(d)return d+" "+T.d+" "+h+" "+T.h;
+  if(h)return h+" "+T.h+" "+mm+" "+T.m;
+  return mm+" "+T.m;
+}
+function resets(){
+  var now=new Date();
+  var tom=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(8-(now.getDay()||7)));
+  set($("dailyReset"),T.resetIn+" "+until(tom-now));
+  set($("weeklyReset"),T.resetIn+" "+until(mon-now));
+}
+
+function dur(ms){var m=Math.max(1,Math.round(ms/60000));if(m<60)return m+" "+T.m;return Math.floor(m/60)+" "+T.h+" "+(m%60)+" "+T.m}
+var gKeys={};
+function renderGames(g){
+  var best=0,sum=0;g.forEach(function(x){if(x.n>best)best=x.n;sum+=x.n});
+  var avg=g.length?(Math.round(sum/g.length*10)/10).toLocaleString(loc):0;
+  set($("gcount"),g.length);set($("gbest"),best);set($("gavg"),avg);
+  set($("gsum2"),T.gcount+": "+g.length+" · "+T.gbest+": "+best+" · "+T.gavg+": "+avg);
+  $("gnone").style.display=g.length?"none":"";$("gnone2").style.display=g.length?"none":"";
+  gameList("glist",g.slice(-30).reverse(),best);
+  gameList("glist2",g.slice(-5).reverse(),best);
+}
+function gameList(boxId,lastG,best){
+  var box=$(boxId);
+  var k=lastG.map(function(x){return x.t+":"+(x.d||0)+":"+x.n+":"+JSON.stringify(x.drops||{})}).join("|")+"|"+best;
+  if(gKeys[boxId]===k)return;
+  // don't rebuild under the user's fingers while they type a number
+  if(box.contains(document.activeElement)&&document.activeElement.tagName==="INPUT")return;
+  gKeys[boxId]=k;
+  box.textContent="";
+  lastG.forEach(function(x){
+    var r=document.createElement("div");r.className="grow";
+    var t=document.createElement("span");t.className="t";
+    t.textContent=new Date(x.t).toLocaleString(cs?"cs-CZ":"en-GB",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+    var du=document.createElement("span");du.className="du"+(x.d?"":" unk");du.textContent=x.d?"⏱ "+dur(x.d):"⏱ –";du.title=x.d?T.gDur:T.gDurUnk;
+    var b=document.createElement("span");b.className="b";var i=document.createElement("i");i.style.width=Math.max(3,x.n/best*100)+"%";b.appendChild(i);
+    var n=document.createElement("input");n.className="n";n.type="number";n.min="1";n.step="1";n.value=x.n;n.title=T.gEnter;
+    var save=function(){
+      var v=Number(n.value);
+      if(!Number.isInteger(v)||v<1){n.classList.add("bad");return}
+      n.classList.remove("bad");
+      if(v!==x.n){n.saved=true;gameApi({cmd:"set",t:x.t,n:v})}
+    };
+    n.onkeydown=function(e){if(e.key==="Enter"){save();n.blur()}else if(e.key==="Escape"){n.value=x.n;n.classList.remove("bad");n.blur()}};
+    n.onblur=function(){n.classList.remove("bad");if(!n.saved)n.value=x.n;delete gKeys[boxId];if(last)renderGames(last.games||[])};
+    var ge=document.createElement("span");ge.className="ge";
+    var mi=document.createElement("button");mi.textContent="−";mi.title=T.gMinus;mi.disabled=x.n<=1;
+    var pl=document.createElement("button");pl.textContent="+";pl.title=T.gPlus;
+    var dl=document.createElement("button");dl.className="del";dl.textContent="🗑";dl.title=T.gDel;
+    mi.onclick=function(){gameApi({cmd:"edit",t:x.t,delta:-1})};
+    pl.onclick=function(){gameApi({cmd:"edit",t:x.t,delta:1})};
+    var armT=null;
+    dl.onclick=function(){
+      if(dl.classList.contains("armed")){clearTimeout(armT);gameApi({cmd:"delete",t:x.t})}
+      else{dl.classList.add("armed");dl.textContent=T.gSure;armT=setTimeout(function(){dl.classList.remove("armed");dl.textContent="🗑"},4000)}
+    };
+    var cnt=0;for(var id in (x.drops||{}))cnt+=x.drops[id];
+    var lo=document.createElement("button");lo.className="loot"+(cnt?" has":"");lo.textContent="🎁"+(cnt?" "+cnt:"");lo.title=T.gLoot;
+    lo.onclick=function(){openModal(x.t)};
+    ge.appendChild(lo);ge.appendChild(mi);ge.appendChild(pl);ge.appendChild(dl);
+    var gd=chips(x.drops);gd.classList.add("gd");
+    r.appendChild(t);r.appendChild(du);r.appendChild(gd);r.appendChild(b);r.appendChild(n);r.appendChild(ge);box.appendChild(r);
+  });
+}
+var modalGame=0,mEls={};
+function fmtT(t){return new Date(t).toLocaleString(cs?"cs-CZ":"en-GB",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}
+function openModal(t){modalGame=t;$("modal").classList.add("on");updateModal()}
+function closeModal(){modalGame=0;$("modal").classList.remove("on")}
+$("mClose").onclick=closeModal;
+$("modal").onclick=function(e){if(e.target===$("modal"))closeModal()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&modalGame)closeModal()});
+txt("mHelp",T.mHelp);
+function updateModal(){
+  if(!modalGame||!last||!last.treasure)return;
+  var g=(last.games||[]).filter(function(x){return x.t===modalGame})[0];
+  if(!g){closeModal();return}
+  set($("mTitle"),T.mTitle);set($("mSub"),fmtT(g.t)+" · "+g.n+" "+T.mSub);
+  var box=$("mList");
+  if(!box.children.length){
+    last.treasure.cats.forEach(function(c){
+      var r=document.createElement("div");r.className="mrow"+(c.token?" tk":"");
+      var n=document.createElement("span");n.className="nm";var cd=document.createElement("i");cd.className="cdot";cd.style.setProperty("--c",c.color);n.appendChild(cd);n.appendChild(document.createTextNode(c.icon+" "+nm(c)));
+      var mi=document.createElement("button");mi.textContent="−";
+      var v=document.createElement("span");v.className="c";
+      var ad=document.createElement("button");ad.className="add";ad.textContent="+";
+      mi.onclick=function(){api({cmd:"undo",id:c.id,game:modalGame})};
+      ad.onclick=function(){api({cmd:"log",id:c.id,game:modalGame})};
+      r.appendChild(n);r.appendChild(mi);r.appendChild(v);r.appendChild(ad);box.appendChild(r);
+      mEls[c.id]={v:v,mi:mi,ad:ad};
+    });
+  }
+  last.treasure.cats.forEach(function(c){var e=mEls[c.id];if(!e)return;var k=(g.drops||{})[c.id]||0;set(e.v,c.token?(k?"✓":"–"):k);e.mi.disabled=!k;e.ad.disabled=!!c.full;e.ad.title=c.full?(c.token?T.tokFull:T.allFound):""});
+}
+function gameApi(p){if(demo)return Promise.resolve(null);return fetch("/api/game",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(p)}).catch(function(){})}
+var lKey="";
+function renderLog(list){
+  $("lognone").style.display=list.length?"none":"";
+  var items=list.slice(-30).reverse();
+  var k=items.map(function(x){return x.t+x.id}).join("|");
+  if(k===lKey)return;lKey=k;
+  var box=$("log");box.textContent="";
+  items.forEach(function(x){
+    var r=document.createElement("div");r.className="log";
+    var t=document.createElement("span");t.className="t";
+    t.textContent=new Date(x.t).toLocaleString(cs?"cs-CZ":"en-GB",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+    var n=document.createElement("span");n.className="n";n.textContent=(x.kind==="ach"?"🏆 ":"✅ ")+(x.kind==="ach"?T.ach1:T.quest1)+": "+nm(x);
+    var w=document.createElement("span");w.className="r tok";w.textContent=rw(x);
+    r.appendChild(t);r.appendChild(n);r.appendChild(w);box.appendChild(r);
+  });
+}
+
+function api(p){if(demo)return Promise.resolve(null);return fetch("/api/treasure",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(p)}).catch(function(){})}
+function pct(x){if(x==null)return T.unknown;var v=x*100;return (v<0.1&&v>0?"<0,1":(Math.round(v*10)/10).toLocaleString(loc))+" % "+T.chance}
+var tEls={},tBuilt=false;
+function buildTreasure(cats){
+  var box=$("tlist");
+  cats.forEach(function(c){
+    var r=document.createElement("div");r.className="tr"+(c.token?" tk":"");
+    var n=document.createElement("div");n.className="nm";var b=document.createElement("b");var cd=document.createElement("i");cd.className="cdot";cd.style.setProperty("--c",c.color);b.appendChild(cd);b.appendChild(document.createTextNode(c.icon+" "+nm(c)));var sm=document.createElement("small");var es=document.createElement("span");es.className="est";n.appendChild(b);n.appendChild(sm);n.appendChild(es);
+    var f=document.createElement("span");f.className="f";
+    var o=document.createElement("span");o.className="c3";var inp=document.createElement("input");inp.type="number";inp.min="2";inp.step="1";o.appendChild(inp);
+    var sn=document.createElement("span");sn.className="c4";var snN=document.createElement("span");var snL=document.createElement("span");snL.className="lk";sn.appendChild(snN);sn.appendChild(snL);
+    var act=document.createElement("div");act.className="act";
+    var un=document.createElement("button");un.textContent=T.undo;un.title=T.undo;
+    var ad=document.createElement("button");ad.className="add";ad.textContent=T.add;
+    act.appendChild(un);act.appendChild(ad);
+    r.appendChild(n);r.appendChild(f);r.appendChild(o);r.appendChild(sn);r.appendChild(act);box.appendChild(r);
+    ad.onclick=function(){api({cmd:"log",id:c.id})};
+    un.onclick=function(){api({cmd:"undo",id:c.id})};
+    inp.onchange=function(){api({cmd:"odds",id:c.id,odds:inp.value===""?null:Number(inp.value)})};
+    tEls[c.id]={sm:sm,f:f,inp:inp,sn:snN,snL:snL,es:es,un:un,ad:ad};
+  });
+  tBuilt=true;
+}
+var tlKey="";
+function overTxt(v){if(v==null)return "";return v>0?"+"+fmt.format(v)+" "+T.over:fmt.format(-v)+" "+T.under}
+function num1(v){return v==null?"–":(Math.round(v*100)/100).toLocaleString(loc)}
+function renderPace(s){
+  var P=s.pace||{};
+  set($("pNow"),P.now==null?"–":num1(P.now));set($("pAvg"),num1(P.avg));set($("pGame"),P.perGame==null?"–":(Math.round(P.perGame*10)/10).toLocaleString(loc));
+  set($("pLen"),P.avgGameMin==null?"–":Math.round(P.avgGameMin)+" "+T.m);
+  var d="";if(P.now!=null&&P.avg){var r=(P.now/P.avg-1)*100;d=(r>=0?"▲ ":"▼ ")+Math.abs(Math.round(r))+" %";$("pNow").className=r>=0?"good":"bad"}else $("pNow").className="";
+  set($("paceNote"),s.game&&P.minutes?T.running+" "+Math.floor(P.minutes)+" "+T.m+(d?" · "+d+" "+T.vsAvg:""):T.paceIdle);
+}
+function renderOrphans(s){
+  var n=s.orphans||0;$("orphBox").style.display=n&&!demo?"":"none";
+  if(n)set($("orphTxt"),T.orphTxt.replace("{n}",n));
+}
+var orphArm=null;$("orphBtn").onclick=function(){var b=$("orphBtn");
+  if(b.classList.contains("armed")){clearTimeout(orphArm);b.classList.remove("armed");b.textContent=T.orphBtn;api({cmd:"orphans"})}
+  else{b.classList.add("armed");b.textContent=T.orphSure;orphArm=setTimeout(function(){b.classList.remove("armed");b.textContent=T.orphBtn},4000)}};
+/* a mouse wheel over a focused number field must not change odds or game counts by accident */
+document.addEventListener("wheel",function(e){var t=e.target;if(t&&t.type==="number"&&document.activeElement===t)t.blur()},{passive:true});
+function renderTreasure(s){
+  renderOrphans(s);
+  var t=s.treasure;if(!t)return;
+  if(!tBuilt)buildTreasure(t.cats);
+  t.cats.forEach(function(c){
+    var e=tEls[c.id];if(!e)return;
+    set(e.f,c.token?(c.found?T.yes:T.no):c.items?c.found+" / "+c.items:"× "+c.found);
+    e.ad.disabled=!!c.full;e.ad.title=c.full?(c.token?T.tokFull:T.allFound):"";
+    set(e.sm,pct(c.chance));
+    set(e.sn,fmt.format(c.since));
+    if(c.full||!c.odds||!s.total){set(e.snL,"");set(e.es,"")}
+    else{
+      set(e.snL,overTxt(c.over));e.snL.className="lk "+(c.over>0?"bad":"good");
+      set(e.es,T.estShort+": 50 % "+T.within+" "+fmt.format(c.median)+", 90 % "+T.within+" "+fmt.format(c.p90)+" "+T.chW+" · "+T.longest+" "+fmt.format(c.dry));
+    }
+    if(document.activeElement!==e.inp){var v=c.odds?String(c.odds):"";if(e.inp.value!==v)e.inp.value=v}
+    e.un.disabled=!c.found;
+  });
+  set($("anyFound"),fmt.format(t.anyFound));set($("anyFound2"),T.anyFound+": "+fmt.format(t.anyFound));
+  set($("anySince2"),fmt.format(t.anySince));set($("anySince"),T.anySince+": "+fmt.format(t.anySince));
+  set($("anyExp"),(Math.round(s.total/t.anyOdds*10)/10).toLocaleString(loc));
+  set($("tokens3"),t.tokens?T.yes:T.no);
+  var A=t.any||{};
+  var has=s.total>0;
+  $("luckBox").style.display=has?"":"none";$("luckEmpty").style.display=has?"none":"";$("luckHelp").style.display=has?"":"none";
+  set($("lkSince"),fmt.format(A.since||0)+" "+T.chW);
+  set($("lkOver"),T.noTreasure+" · "+T.avgIs+" "+fmt.format(t.anyOdds)+(A.over>0?" · "+fmt.format(A.over)+" "+T.overAvg:" · "+fmt.format(-A.over)+" "+T.underAvg));
+  $("lkOver").className=A.over>0?"bad":"good";
+  set($("lkDry"),fmt.format(A.dry||0)+" "+T.chW);
+  set($("luckHelp"),T.luckHelp.replace("{m}",fmt.format(A.median||0)).replace("{p}",fmt.format(A.p90||0)));
+  set($("lkNext"),T.nextIn+" "+fmt.format(A.median||0)+" "+T.chW);set($("lkNext2"),T.aroundNo+" "+fmt.format(s.total+(A.median||0))+" · 90 % "+T.until+" "+fmt.format(s.total+(A.p90||0))+" · "+T.estNote);
+  var exp=s.total/t.anyOdds,ratio=exp>0?t.anyFound/exp:0,lp=Math.round((ratio-1)*100);
+  set($("lkLuck"),has?(lp>0?"+":lp<0?"−":"")+Math.abs(lp)+" %":"–");$("lkLuck").className=lp>0?"good":lp<0?"bad":"";
+  set($("lkLuck2"),has?(lp>0?T.luckMore:lp<0?T.luckLess:T.luckSame).replace("{p}",Math.abs(lp))+" · "+T.luckOf.replace("{f}",fmt.format(t.anyFound)).replace("{e}",(Math.round(exp*10)/10).toLocaleString(loc))+(exp<3?" · "+T.luckFew:""):"");
+  set($("luckMood"),has?(A.over>0?T.unlucky:T.lucky)+" · "+T.nextMood+" "+fmt.format(A.median||0)+" "+T.chW:"");
+  set($("anyF"),"× "+t.anyFound);set($("anyS"),fmt.format(t.anySince));set($("anyChance"),pct(1-Math.pow(1-1/t.anyOdds,s.total)));
+  if(document.activeElement!==$("anyOdds")&&$("anyOdds").value!==String(t.anyOdds))$("anyOdds").value=String(t.anyOdds);
+  set($("tstat"),t.tokenUntil?T.tActive+new Date(t.tokenUntil).toLocaleString(loc,{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):T.tNone);
+  var names={};t.cats.forEach(function(c){names[c.id]=c});
+  $("tlognone").style.display=t.log.length?"none":"";
+  var items=t.log.slice().reverse();
+  var k=items.map(function(x){return x.t+x.id}).join("|");
+  if(k===tlKey)return;tlKey=k;
+  var box=$("tlog");box.textContent="";
+  items.forEach(function(x){
+    var r=document.createElement("div");r.className="log";
+    var tt=document.createElement("span");tt.className="t";
+    tt.textContent=new Date(x.t).toLocaleString(cs?"cs-CZ":"en-GB",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+    var n=document.createElement("span");n.className="n";var cc=names[x.id];if(cc){var cd=document.createElement("i");cd.className="cdot";cd.style.setProperty("--c",cc.color);n.appendChild(cd)}n.appendChild(document.createTextNode((cc?cc.icon+" "+nm(cc):x.id)));
+    var w=document.createElement("span");w.className="r";w.textContent=T.dropAt+fmt.format(x.chest);
+    r.appendChild(tt);r.appendChild(n);r.appendChild(w);box.appendChild(r);
+  });
+}
+
+/* drop celebration on this page: confetti in the treasure's colour; token = shake + fireworks */
+var fxPrev=null,fxCv=null,fxCtx=null,fxParts=[],fxRun=false,fxToastT=null;
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function fxCheck(s){
+  var t=s.treasure;if(!t)return;
+  var f=t.anyFound||0;
+  if(fxPrev!==null&&f>fxPrev&&t.last){var c=(t.cats||[]).filter(function(x){return x.id===t.last.id})[0];if(c)celebrate(c)}
+  fxPrev=f;
+}
+function fxInit(){
+  if(fxCv)return;
+  fxCv=document.createElement("canvas");fxCv.id="fx";document.body.appendChild(fxCv);fxCtx=fxCv.getContext("2d");
+  var tt=document.createElement("div");tt.id="fxToast";document.body.appendChild(tt);
+}
+function fxSize(){var r=window.devicePixelRatio||1;fxCv.width=innerWidth*r;fxCv.height=innerHeight*r;fxCtx.setTransform(r,0,0,r,0,0)}
+function shade(hex,k){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;function m(v){return Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))))}return "rgb("+m(r)+","+m(g)+","+m(b)+")"}
+function confetti(color,count,x,y,spread){
+  var cols=[color,shade(color,.45),shade(color,-.25),"#ffffff"];
+  for(var i=0;i<count;i++){var a=-Math.PI/2+(Math.random()-.5)*spread,v=6+Math.random()*9;
+    fxParts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.25,drag:.985,w:6+Math.random()*6,h:4+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],life:140+Math.random()*60,kind:"c"})}
+}
+function firework(x,y,color){
+  var cols=[color,shade(color,.5),"#fff7c2","#ffffff"],n=60;
+  for(var i=0;i<n;i++){var a=i/n*Math.PI*2,v=3+Math.random()*4;
+    fxParts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,drag:.97,r:2+Math.random()*1.5,c:cols[i%cols.length],life:70+Math.random()*30,kind:"s"})}
+}
+function fxLoop(){
+  fxCtx.clearRect(0,0,innerWidth,innerHeight);
+  fxParts=fxParts.filter(function(p){return p.life>0&&p.y<innerHeight+40});
+  fxParts.forEach(function(p){
+    p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;p.x+=p.vx;p.y+=p.vy;p.life--;
+    fxCtx.globalAlpha=Math.min(1,p.life/30);fxCtx.fillStyle=p.c;
+    if(p.kind==="c"){p.r+=p.vr;fxCtx.save();fxCtx.translate(p.x,p.y);fxCtx.rotate(p.r);fxCtx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));fxCtx.restore()}
+    else{fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.r,0,Math.PI*2);fxCtx.fill()}
+  });
+  fxCtx.globalAlpha=1;
+  if(fxParts.length)requestAnimationFrame(fxLoop);else{fxRun=false;fxCtx.clearRect(0,0,innerWidth,innerHeight)}
+}
+function fxStart(){if(!fxRun){fxRun=true;requestAnimationFrame(fxLoop)}}
+function celebrate(c){
+  fxInit();fxSize();
+  var tt=$("fxToast");tt.style.setProperty("--c",c.color);tt.textContent=c.icon+" "+nm(c)+"!";tt.classList.add("on");
+  clearTimeout(fxToastT);fxToastT=setTimeout(function(){tt.classList.remove("on")},c.token?6000:3500);
+  if(reduce)return;
+  var W=innerWidth,H=innerHeight;
+  if(c.token){
+    document.body.classList.remove("shake");void document.body.offsetWidth;document.body.classList.add("shake");
+    setTimeout(function(){document.body.classList.remove("shake")},1500);
+    confetti(c.color,140,W*.2,H,1.1);confetti(c.color,140,W*.8,H,1.1);
+    var cols=[c.color,"#facc15","#f472b6","#4ade80","#a78bfa"];
+    for(var i=0;i<9;i++)(function(i){setTimeout(function(){firework(W*(.15+Math.random()*.7),H*(.12+Math.random()*.35),cols[i%cols.length]);fxStart()},i*380)})(i);
+  }else if(c.rare){
+    confetti(c.color,110,W*.25,H,1);confetti(c.color,110,W*.75,H,1);
+    setTimeout(function(){firework(W/2,H*.3,c.color);fxStart()},300);
+  }else{
+    confetti(c.color,70,W/2,H,.9);
+  }
+  fxStart();
+}
+window.addEventListener("resize",function(){if(fxCv)fxSize()});
+// preview: /?test=shop (or gold, gizmo …) shows the celebration once data is loaded
+var fxTest=new URLSearchParams(location.search).get("test");
+if(fxTest)setTimeout(function(){var c=last&&last.treasure&&(last.treasure.cats||[]).filter(function(x){return x.id===fxTest})[0];if(c)celebrate(c)},1200);
+
+/* ---------- sounds (Web Audio, no files) ---------- */
+var sndOn=true;try{sndOn=localStorage.getItem("cc-sound")!=="0"}catch(e){}
+var sndVol=.5;try{var _v=parseFloat(localStorage.getItem("cc-volume"));if(_v>=0&&_v<=1)sndVol=_v}catch(e){}
+var SNDLIB=window.CCSound||null;if(SNDLIB)SNDLIB.setVolume(sndVol);
+document.addEventListener("pointerdown",function(){if(sndOn&&SNDLIB)SNDLIB.unlock()},{passive:true});
+function play(k){if(!sndOn||demo)return;
+  // browsers only allow sound after the first click on the page
+  if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{if(SNDLIB)SNDLIB.play(k)}catch(e){}}
+function sndUi(){var b=$("sndBtn");b.textContent=sndOn?T.snd:T.sndOff;b.classList.toggle("off",!sndOn);b.title=T.sndTip}
+$("sndBtn").onclick=function(){sndOn=!sndOn;try{localStorage.setItem("cc-sound",sndOn?"1":"0")}catch(e){}sndUi();if(sndOn&&SNDLIB){SNDLIB.unlock();SNDLIB.play("tick")}};
+$("sndVol").value=Math.round(sndVol*100);$("sndVol").title=T.sndVol;
+$("sndVol").oninput=function(){sndVol=$("sndVol").value/100;if(SNDLIB)SNDLIB.setVolume(sndVol);try{localStorage.setItem("cc-volume",String(sndVol))}catch(e){}};
+$("sndVol").onchange=function(){if(sndOn&&SNDLIB){SNDLIB.unlock();SNDLIB.play("drop")}};
+sndUi();
+var sndTotal=null,sndFound=null;
+function sndCheck(s){
+  var f=(s.treasure&&s.treasure.anyFound)||0;
+  if(sndTotal!==null&&!demo){
+    if(f>sndFound&&s.treasure.last){var c=(s.treasure.cats||[]).filter(function(x){return x.id===s.treasure.last.id})[0];play(c&&(c.id==="vehicle"||c.id==="gold"||c.id==="shop")?(c.id==="shop"?"token":c.id):c&&c.rare?"rare":"drop")}
+    else if(s.total>sndTotal)play("tick");else if(s.total<sndTotal)play("minus");
+  }
+  sndTotal=s.total;sndFound=f;
+}
+
+/* ---------- records and milestones ---------- */
+var evBase=null;
+function evCheck(s){
+  var ev=s.events||[],top=ev.length?ev[ev.length-1].seq:0;
+  if(evBase===null||demo||top<evBase){evBase=top;return}
+  ev.forEach(function(e){if(e.seq>evBase)showEvent(e)});evBase=top;
+}
+var evQ=[],evBusy=false;
+function showEvent(e){evQ.push(e);if(!evBusy)evNext()}
+function evNext(){var e=evQ.shift();if(!e){evBusy=false;return}evBusy=true;showEvent1(e);setTimeout(evNext,5500)}
+function showEvent1(e){
+  var rk=e.kind==="record"?(T.recK[e.rec||"game"]||T.recK.game):null;
+  var gold={color:"#facc15",icon:rk?rk[2]:"🎉",cs:"",en:"",rare:true};
+  var title=rk?rk[0]:T.milestone.replace("{n}",fmt.format(e.n));
+  var sub=rk?rk[1].replace("{n}",fmt.format(e.n)).replace("{p}",fmt.format(e.prev)):T.milestoneSub;
+  gold.cs=gold.en=title;celebrate(gold);
+  var tt=$("fxToast");tt.classList.add("big");tt.textContent=gold.icon+" "+title+" · "+sub;
+  setTimeout(function(){tt.classList.remove("big")},5000);
+  play("fanfare");
+}
+
+/* ---------- day summary (canvas, saved as PNG) ---------- */
+var sumKey="",sumSel="";
+function dayGames(s,k){return (s.games||[]).filter(function(g){return key(new Date(g.t))===k})}
+function rr(x,X,Y,W,H,R){x.beginPath();x.moveTo(X+R,Y);x.arcTo(X+W,Y,X+W,Y+H,R);x.arcTo(X+W,Y+H,X,Y+H,R);x.arcTo(X,Y+H,X,Y,R);x.arcTo(X,Y,X+W,Y,R);x.closePath()}
+function renderSummary(s){
+  var days=Object.keys(s.days||{}).filter(function(k){return s.days[k]>0}).sort().reverse().slice(0,30);
+  var sel=$("sumDay");
+  var dk=days.join(",");
+  if(sel.dk!==dk){sel.dk=dk;var cur=sel.value;sel.textContent="";days.forEach(function(k){var o=document.createElement("option");o.value=k;var d=new Date(k+"T12:00:00");o.textContent=(k===key(new Date())?T.sumToday+" · ":"")+d.toLocaleDateString(loc,{weekday:"short",day:"numeric",month:"numeric"});sel.appendChild(o)});if(cur&&days.indexOf(cur)>=0)sel.value=cur}
+  var has=days.length>0;$("sumCv").style.display=has?"":"none";$("sumSave").disabled=$("sumCopy").disabled=!has;
+  set($("sumNote"),has?T.sumNote:T.sumEmpty);
+  if(!has)return;
+  var k=sel.value||days[0];
+  var g=dayGames(s,k),dd=(s.dayDrops||{})[k]||{};
+  var sk=JSON.stringify([k,s.days[k],g.map(function(x){return [x.n,x.d||0]}),dd,s.level.level,s.total,cs]);
+  if(sk===sumKey)return;sumKey=sk;
+  drawSummary(s,k,g,dd);
+}
+function drawSummary(s,k,g,dd){
+  var cv=$("sumCv"),x=cv.getContext("2d"),W=1200,H=630;
+  var F='"Inter","Segoe UI",system-ui,Arial,sans-serif';
+  var bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1d2142");bg.addColorStop(1,"#0d0f22");x.fillStyle=bg;x.fillRect(0,0,W,H);
+  var gl=x.createRadialGradient(W*.85,0,10,W*.85,0,520);gl.addColorStop(0,"rgba(245,197,66,.28)");gl.addColorStop(1,"rgba(245,197,66,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
+  x.strokeStyle="rgba(245,197,66,.55)";x.lineWidth=3;rr(x,6,6,W-12,H-12,30);x.stroke();
+  x.textBaseline="alphabetic";
+  x.fillStyle="#f5c542";x.font="800 34px "+F;x.fillText("🪙 Fortnite Chest Counter",56,86);
+  x.fillStyle="#aab0d6";x.font="600 26px "+F;var d=new Date(k+"T12:00:00");
+  var ds=T.sumTitle+" · "+d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"numeric",year:"numeric"});x.textAlign="right";x.fillText(ds,W-56,84);x.textAlign="left";
+  // big number
+  var n=s.days[k]||0;
+  x.fillStyle="#ffffff";x.font="900 150px "+F;x.fillText(fmt.format(n),52,262);
+  var nw=x.measureText(fmt.format(n)).width;x.fillStyle="#f5c542";x.font="800 40px "+F;x.fillText(T.sumChests,52+nw+18,258);
+  // stat boxes
+  var best=g.reduce(function(b,y){return Math.max(b,y.n)},0),tm=g.reduce(function(a,y){return a+(y.d||0)},0);
+  var boxes=[[String(g.length),T.sumGames],[best?String(best):"–",T.sumBest],[tm?dur(tm):"–",T.sumTime],[g.length?(Math.round(g.reduce(function(a,y){return a+y.n},0)/g.length*10)/10).toLocaleString(loc):"–",T.sumAvg]];
+  boxes.forEach(function(b,i){var X=52+i*274,Y=300;x.fillStyle="rgba(255,255,255,.05)";rr(x,X,Y,254,110,18);x.fill();x.strokeStyle="rgba(255,255,255,.08)";x.lineWidth=2;x.stroke();
+    x.fillStyle="#ffffff";x.font="800 44px "+F;x.fillText(b[0],X+22,Y+58);x.fillStyle="#9ba1c9";x.font="600 22px "+F;x.fillText(b[1],X+22,Y+92)});
+  // drops
+  x.fillStyle="#9ba1c9";x.font="700 22px "+F;x.fillText(T.sumDrops.toUpperCase(),56,460);
+  var X=52,Y=478,cats=(s.treasure&&s.treasure.cats)||[],any=0;
+  cats.slice().sort(function(a,b){return (b.rare?1:0)-(a.rare?1:0)}).forEach(function(c){var q=dd[c.id]||0;if(!q)return;any+=q;
+    var label=c.icon+" "+(cs?c.scs||c.cs:c.sen||c.en)+(q>1?" ×"+q:"");x.font="800 26px "+F;var w=x.measureText(label).width+36;
+    if(X+w>W-52){X=52;Y+=58}
+    if(c.rare){x.shadowColor=c.color;x.shadowBlur=22}
+    x.fillStyle=c.color;rr(x,X,Y,w,46,23);x.fill();x.shadowBlur=0;
+    x.fillStyle="#10121f";x.fillText(label,X+18,Y+32);X+=w+12});
+  if(!any){x.fillStyle="#7d83ad";x.font="600 26px "+F;x.fillText(T.sumNone,56,512)}
+  // footer: luck + level
+  var odds=(s.treasure&&s.treasure.anyOdds)||62,exp=n/odds,lp=exp>0?Math.round((any/exp-1)*100):0;
+  x.font="700 24px "+F;x.fillStyle=exp<1?"#9ba1c9":lp>0?"#4ade80":lp<0?"#f87171":"#cfd3f5";
+  x.fillText(exp<1?T.sumLuck+": "+T.sumFew.replace("{o}",odds):T.sumLuck+": "+(lp>0?"+":lp<0?"−":"")+Math.abs(lp)+" % "+T.sumVs,56,590);
+  x.textAlign="right";x.fillStyle="#cfd3f5";x.fillText(T.sumLevel+" "+s.level.level+" · "+fmt.format(s.total)+" "+T.sumTotal,W-56,590);x.textAlign="left";
+}
+$("sumDay").onchange=function(){sumKey="";if(last)renderSummary(last)};
+function sumBlob(cb){$("sumCv").toBlob(cb,"image/png")}
+$("sumSave").onclick=function(){sumBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="chestcounter-souhrn-"+($("sumDay").value||key(new Date()))+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)})};
+$("sumCopy").onclick=function(){sumBlob(function(b){try{navigator.clipboard.write([new ClipboardItem({"image/png":b})]).then(function(){var o=$("sumCopy").textContent;$("sumCopy").textContent=T.sumCopied;setTimeout(function(){$("sumCopy").textContent=T.sumCopy},2000)}).catch(function(){})}catch(e){}})};
+txt("l-sum",T.sum);txt("tb-wrapped","✨ "+T.wrapped);txt("l-wr",T.wr);txt("wrSave",T.wrSave);txt("wrAll",T.wrAll);txt("wrCopy",T.wrCopy);txt("wrNote",T.wrNote);txt("sumSave",T.sumSave);txt("sumCopy",T.sumCopy);
+/* ---------- Wrapped: story-style cards for a month, a year or any range ---------- */
+var WR={data:null,slide:0,key:"",loading:false,sel:""};
+var WRP=[["#ff4fd8","#7c5cff","#1b1446"],["#ffb020","#ff5e62","#2a0f2e"],["#22d3ee","#3b82f6","#0b1540"],["#facc15","#f97316","#2a1405"],["#4ade80","#10b981","#05261c"],["#a78bfa","#ec4899","#200d33"],["#f472b6","#facc15","#2b0f24"],["#7c5cff","#22d3ee","#0c1030"]];
+function wrQuery(){var v=$("wrP").value;if(v==="custom"&&!WR.custom)v="";if(v==="custom"){var f=$("wrFrom").value,t=$("wrTo").value;return f&&t?"from="+f+"&to="+t:null}return v?"p="+v:""}
+function wrLoad(){var q=wrQuery();if(q===null)return;WR.loading=true;
+  var asked=$("wrP").value;fetch("/api/wrapped?"+q+(demo?"&demo=1":"")).then(function(r){return r.json()}).then(function(d){WR.loading=false;WR.data=d;wrPeriods(d.periods);if(asked&&asked!=="custom"&&$("wrP").value!==asked){wrLoad();return}WR.slide=Math.min(WR.slide,wrSlides().length-1);wrDraw()}).catch(function(e){WR.loading=false;if(window.console)console.error(e)})}
+function wrPeriods(p){var sel=$("wrP"),k=JSON.stringify(p)+cs;if(sel.pk===k)return;sel.pk=k;var cur=sel.value;sel.textContent="";
+  p.months.forEach(function(m){var o=document.createElement("option");o.value=m;var d=new Date(m+"-15T12:00:00");o.textContent=d.toLocaleDateString(loc,{month:"long",year:"numeric"});sel.appendChild(o)});
+  p.years.forEach(function(y){var o=document.createElement("option");o.value=y;o.textContent=T.wrYear+" "+y;sel.appendChild(o)});
+  var o=document.createElement("option");o.value="custom";o.textContent=T.wrCustom;sel.appendChild(o);
+  if(cur&&(cur!=="custom"||WR.custom)&&[].some.call(sel.options,function(x){return x.value===cur}))sel.value=cur;else sel.value=p.months[0]||p.years[0]||"custom";$("wrCustom").style.display=sel.value==="custom"?"inline-flex":"none"}
+function wrTouch(s){var k=(demo?"d":"r")+":"+s.total+":"+(s.games||[]).length+":"+((s.treasure&&s.treasure.anyFound)||0);if(k===WR.key)return;WR.key=k;wrLoad()}
+$("wrP").onchange=function(){WR.custom=$("wrP").value==="custom";$("wrCustom").style.display=$("wrP").value==="custom"?"inline-flex":"none";WR.slide=0;wrLoad()};
+$("wrFrom").onchange=$("wrTo").onchange=function(){WR.slide=0;wrLoad()};
+function wrSlides(){var w=WR.data&&WR.data.w;if(!w||!w.chests)return ["empty"];return ["intro","chests","best","treasures","luck","style","persona","summary"]}
+function wrGo(i){var n=wrSlides().length;WR.slide=Math.max(0,Math.min(n-1,i));wrDraw()}
+$("wrPrev").onclick=function(){wrGo(WR.slide-1)};$("wrNext").onclick=function(){wrGo(WR.slide+1)};
+$("wrCv").onclick=function(e){var r=this.getBoundingClientRect();wrGo(WR.slide+((e.clientX-r.left)<r.width/3?-1:1))};
+document.addEventListener("keydown",function(e){if(!$("p-wrapped").classList.contains("on")||modalGame)return;if(e.key==="ArrowRight")wrGo(WR.slide+1);if(e.key==="ArrowLeft")wrGo(WR.slide-1)});
+function wrLabel(){var r=WR.data&&WR.data.range;if(!r)return "";var v=$("wrP").value;
+  if(/^\d{4}-\d{2}$/.test(v))return new Date(v+"-15T12:00:00").toLocaleDateString(loc,{month:"long",year:"numeric"});
+  if(/^\d{4}$/.test(v))return T.wrYear+" "+v;
+  var f=function(k){return new Date(k+"T12:00:00").toLocaleDateString(loc,{day:"numeric",month:"numeric",year:"numeric"})};return f(r.from)+" – "+f(r.to)}
+function wrCat(id){var c=((last&&last.treasure&&last.treasure.cats)||[]).filter(function(x){return x.id===id})[0];return c}
+function wrDraw(){
+  var list=wrSlides(),kind=list[WR.slide],cv=$("wrCv"),x=cv.getContext("2d"),W=1080,H=1350,w=WR.data&&WR.data.w;
+  var F='"Inter","Segoe UI",system-ui,Arial,sans-serif',pal=WRP[WR.slide%WRP.length];
+  // background: two glowing blobs on a deep colour
+  x.fillStyle=pal[2];x.fillRect(0,0,W,H);
+  [[pal[0],W*.15,H*.18,700],[pal[1],W*.95,H*.85,800]].forEach(function(b){var g=x.createRadialGradient(b[1],b[2],10,b[1],b[2],b[3]);g.addColorStop(0,b[0]);g.addColorStop(1,"rgba(0,0,0,0)");x.globalAlpha=.75;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1});
+  for(var i=0;i<60;i++){x.fillStyle="rgba(255,255,255,"+(.05+.1*((i*37)%10)/10)+")";x.beginPath();x.arc((i*197)%W,(i*311)%H,2+(i%3),0,7);x.fill()}
+  x.textAlign="left";x.textBaseline="alphabetic";
+  function t(str,X,Y,size,weight,color,align){x.font=(weight||700)+" "+size+"px "+F;x.fillStyle=color||"#fff";x.textAlign=align||"left";x.fillText(str,X,Y);x.textAlign="left"}
+  function wrapT(str,X,Y,size,weight,color,maxW,lh){x.font=(weight||600)+" "+size+"px "+F;x.fillStyle=color||"#fff";var words=String(str).split(" "),line="",y=Y;words.forEach(function(wd){var test=line?line+" "+wd:wd;if(x.measureText(test).width>maxW&&line){x.fillText(line,X,y);line=wd;y+=lh}else line=test});if(line)x.fillText(line,X,y);return y}
+  function fit(str,maxW,start,weight){var s=start;x.font=(weight||900)+" "+s+"px "+F;while(x.measureText(str).width>maxW&&s>40){s-=6;x.font=(weight||900)+" "+s+"px "+F}return s}
+  // header + footer on every slide
+  t("🪙 "+T.wrHead,80,120,34,900,"#fff");t(wrLabel(),W-80,120,30,700,"rgba(255,255,255,.8)","right");
+  x.fillStyle="rgba(255,255,255,.25)";for(var d=0;d<list.length;d++){x.fillStyle=d===WR.slide?"#fff":"rgba(255,255,255,.3)";rr(x,80+d*((W-160)/list.length),150,(W-160)/list.length-10,6,3);x.fill()}
+  t("Fortnite Chest Counter",W/2,H-60,26,700,"rgba(255,255,255,.55)","center");
+  var big=function(n,Y,color){var s=String(n);var sz=fit(s,W-160,260);t(s,80,Y,sz,900,color||"#fff");return sz};
+  var fmtN=function(n){return fmt.format(n)};
+  if(kind==="empty"){t(WR.loading?"…":T.wrEmpty,W/2,H/2,48,800,"#fff","center")}
+  else if(kind==="intro"){t("✨",80,470,120,400);wrapT(T.wrHead,80,640,130,900,"#fff",W-160,140);t(wrLabel(),80,900,64,800,pal[0]);t(T.wrIntro,80,980,40,600,"rgba(255,255,255,.85)")}
+  else if(kind==="chests"){t(T.wrOpened,80,420,56,700,"rgba(255,255,255,.9)");big(fmtN(w.chests),680);t(T.chests2,80,780,80,900,pal[0]);
+    wrapT(T.wrIn.replace("{d}",w.days).replace("{g}",w.games),80,900,44,600,"#fff",W-160,58);
+    if(w.change!=null)wrapT((w.change>0?"▲ "+T.wrMore:w.change<0?"▼ "+T.wrLess:T.wrSame).replace("{p}",Math.abs(w.change)),80,1040,40,700,w.change>=0?"#86efac":"#fca5a5",W-160,52)}
+  else if(kind==="best"){t(T.wrBestDay,80,400,52,700,"rgba(255,255,255,.9)");
+    if(w.bestDay){t(new Date(w.bestDay.day+"T12:00:00").toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"}),80,480,48,800,pal[0]);big(fmtN(w.bestDay.n),730);t(T.chests2,80,800,56,800,"#fff")}
+    x.fillStyle="rgba(255,255,255,.12)";rr(x,80,870,W-160,300,36);x.fill();
+    t(T.wrBestGame,130,950,44,700,"rgba(255,255,255,.85)");
+    if(w.bestGame){t(fmtN(w.bestGame.n)+" "+T.chests2,130,1070,96,900,"#fff");t(new Date(w.bestGame.t).toLocaleDateString(loc,{day:"numeric",month:"long"})+" · "+new Date(w.bestGame.t).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"}),130,1130,36,600,"rgba(255,255,255,.75)")}else t("–",130,1050,96,900,"#fff")}
+  else if(kind==="treasures"){t(T.wrTreasures,80,400,56,700,"rgba(255,255,255,.9)");
+    if(!w.found){wrapT(T.wrNoDrops,80,620,64,800,"#fff",W-160,80)}
+    else{big(fmtN(w.found),620,pal[0]);t(T.wrFound,80,700,52,800,"#fff");
+      var Y=780,X=80;((last&&last.treasure&&last.treasure.cats)||[]).slice().sort(function(a,b){return b.odds-a.odds}).forEach(function(c){var q=w.drops[c.id];if(!q)return;var label=c.icon+" "+(cs?c.scs||c.cs:c.sen||c.en)+" ×"+q;x.font="800 40px "+F;var bw=x.measureText(label).width+50;if(X+bw>W-80){X=80;Y+=80}
+        if(c.rare){x.shadowColor=c.color;x.shadowBlur=30}x.fillStyle=c.color;rr(x,X,Y,bw,64,32);x.fill();x.shadowBlur=0;x.fillStyle="#10121f";x.fillText(label,X+25,Y+45);X+=bw+16});
+      var rc=wrCat(w.rarest);if(rc){x.fillStyle="rgba(255,255,255,.12)";rr(x,80,Y+120,W-160,190,32);x.fill();t(T.wrRarest,120,Y+185,38,700,"rgba(255,255,255,.8)");t(rc.icon+" "+(cs?rc.cs:rc.en),120,Y+255,52,900,rc.color);t("1 : "+fmtN(rc.odds),W-120,Y+255,40,800,"rgba(255,255,255,.8)","right")}}}
+  else if(kind==="luck"){t(T.wrLuck,80,400,56,700,"rgba(255,255,255,.9)");
+    if(w.luckPct==null){wrapT(T.wrLuckFew,80,620,60,800,"#fff",W-160,76)}
+    else{var lp=w.luckPct;big((lp>0?"+":lp<0?"−":"")+Math.abs(lp)+" %",700,lp>=0?"#86efac":"#fca5a5");t(T.wrLuckSub,80,800,56,800,"#fff");
+      wrapT(T.wrLuckOf.replace("{f}",fmtN(w.found)).replace("{e}",(Math.round(w.expected*10)/10).toLocaleString(loc)),80,920,42,600,"rgba(255,255,255,.85)",W-160,56);
+      t("🍀",W-200,420,120,400)}}
+  else if(kind==="style"){t(T.wrStyle,80,400,56,700,"rgba(255,255,255,.9)");
+    var rows=[[T.wrFavDay,w.favDay!=null?T.wdaysIn[w.favDay]:"–"],[T.wrFavHour,w.favHour!=null?(w.favHour<10?"0":"")+w.favHour+":00":"–"],[T.wrAvgGame,w.avgGameMin!=null?Math.round(w.avgGameMin)+" min":"–"],[T.wrPlayed,w.playMs?dur(w.playMs):"–"],[T.wrStreak,w.streak+" "+T.wrStreakD]];
+    rows.forEach(function(r,i){var Y=500+i*150;x.fillStyle="rgba(255,255,255,.1)";rr(x,80,Y,W-160,120,28);x.fill();t(r[0],120,Y+74,38,600,"rgba(255,255,255,.8)");t(r[1],W-120,Y+78,50,900,pal[0],"right")})}
+  else if(kind==="persona"){var P=T.persona[w.persona]||T.persona.explorer,rc2=wrCat(w.rarest);
+    t(T.wrPersona,80,400,50,700,"rgba(255,255,255,.9)");t({legend:"👑",lucky:"🍀",loyal:"🔥",night:"🌙",cleaner:"🧹",marathon:"⏱️",sprinter:"⚡",explorer:"🧭"}[w.persona]||"🧭",80,640,190,400);
+    var ps=fit(P[0],W-160,120);t(P[0],80,820,ps,900,pal[0]);
+    wrapT(P[1].replace("{r}",rc2?(cs?rc2.cs:rc2.en):"").replace("{p}",w.luckPct).replace("{s}",w.streak).replace("{n}",fmtN(w.persona==="cleaner"&&w.bestGame?w.bestGame.n:w.chests)).replace("{m}",Math.round(w.avgGameMin||0)).replace("{x}",(Math.round((w.perGame||0)*10)/10).toLocaleString(loc)),80,920,46,600,"#fff",W-160,60)}
+  else if(kind==="summary"){t(T.wrSummary,80,400,56,700,"rgba(255,255,255,.9)");
+    var P2=T.persona[w.persona]||T.persona.explorer;
+    var cells=[[fmtN(w.chests),T.chests2],[w.days,T.days2],[w.games,T.games2b],[fmtN(w.found),T.wrFound],[w.bestGame?w.bestGame.n:"–",T.wrBestGame.toLowerCase()],[w.luckPct==null?"–":(w.luckPct>0?"+":"")+w.luckPct+" %",T.wrLuck.toLowerCase()]];
+    cells.forEach(function(c,i){var cx=80+(i%2)*((W-160)/2+10),cy=470+Math.floor(i/2)*200,cw=(W-160)/2-10;x.fillStyle="rgba(255,255,255,.12)";rr(x,cx,cy,cw,180,30);x.fill();t(String(c[0]),cx+36,cy+100,72,900,"#fff");t(c[1],cx+36,cy+150,32,600,"rgba(255,255,255,.8)")});
+    t(P2[0],W/2,1150,56,900,pal[0],"center")}
+  // dots + nav state
+  var dots=$("wrDots"),dk=list.length+":"+WR.slide;if(dots.dk!==dk){dots.dk=dk;dots.textContent="";list.forEach(function(_,i){var e=document.createElement("i");if(i===WR.slide)e.className="on";e.onclick=function(){wrGo(i)};dots.appendChild(e)})}
+  $("wrPrev").disabled=WR.slide===0;$("wrNext").disabled=WR.slide>=list.length-1;
+  var none=kind==="empty";$("wrSave").disabled=$("wrAll").disabled=$("wrCopy").disabled=none;
+}
+function wrName(i){return "chest-wrapped-"+($("wrP").value==="custom"?($("wrFrom").value+"_"+$("wrTo").value):$("wrP").value)+"-"+(i+1)+".png"}
+function wrDownload(i,cb){var keep=WR.slide;WR.slide=i;wrDraw();$("wrCv").toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=wrName(i);document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);WR.slide=keep;wrDraw();if(cb)cb()},"image/png")}
+$("wrSave").onclick=function(){wrDownload(WR.slide)};
+$("wrAll").onclick=function(){var n=wrSlides().length,i=0;(function next(){if(i>=n)return;wrDownload(i++,function(){setTimeout(next,350)})})()};
+$("wrCopy").onclick=function(){$("wrCv").toBlob(function(b){try{navigator.clipboard.write([new ClipboardItem({"image/png":b})]).then(function(){$("wrCopy").textContent=T.sumCopied;setTimeout(function(){$("wrCopy").textContent=T.wrCopy},2000)}).catch(function(){})}catch(e){}})};
+/* ---------- Twitch card ---------- */
+function twApi(p){if(demo)return Promise.resolve(null);return fetch("/api/twitch",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(p)}).catch(function(){})}
+var twKey="";
+function renderTwitch(s){
+  var v=s.twitch,card=$("twCard");if(!v){card.style.display="none";return}card.style.display="";
+  var k=JSON.stringify(v)+cs;if(k===twKey)return;twKey=k;
+  var st=v.state;
+  set($("twState"),st==="connected"?T.twOn.replace("{l}",v.login):st==="connecting"?T.twConnecting:st==="login"?T.twWaiting:st==="error"?T.twErr+" ("+(T.twErrs[v.error]||v.error)+")":T.twOff);
+  $("twState").className=st==="connected"?"good":st==="error"?"bad":"mut";
+  $("twLogin").style.display=st==="off"||st==="error"?"":"none";$("twLogin").disabled=!v.hasClientId;
+  $("twOut").style.display=st==="connected"||st==="connecting"?"":"none";
+  var dv=$("twDevice");dv.style.display=st==="login"&&v.device?"":"none";
+  if(v.device){set($("twCode"),v.device.code);$("twOpen").href=v.device.url}
+  $("twFeat").style.display=st==="connected"||st==="connecting"?"":"none";
+  ["command","drops","records","bets"].forEach(function(f){var c=$("twF-"+f);if(document.activeElement!==c)c.checked=!!v.features[f]});if(document.activeElement!==$("twLang"))$("twLang").value=v.lang||"";
+  $("twCid").style.display=!v.hasClientId||v.ownClientId?"":"none";
+  var r=v.round,wb=$("twBets");wb.style.display=v.features.bets&&st==="connected"?"":"none";
+  set($("twRound"),r?(r.open?T.twRoundOpen.replace("{n}",r.tips).replace("{l}",r.left):T.twRoundClosed.replace("{n}",r.tips)):"");
+  set($("twWins"),v.wins.length?T.twTop+": "+v.wins.map(function(w){return w.name+" "+w.n+"×"}).join(", "):T.twNoWins);
+}
+$("twLogin").onclick=function(){twApi({cmd:"login"})};
+$("twLang").onchange=function(){twApi({cmd:"lang",lang:this.value})};txt("twL-lang",T.twLang);txt("twLangAuto",T.twLangAuto);txt("twGuideT",T.twGuideT);$("twGuide").innerHTML=T.twGuide;
+$("twCancel").onclick=function(){twApi({cmd:"cancel"})};
+var twOutArm=null;$("twOut").onclick=function(){var b=$("twOut");if(b.classList.contains("armed")){clearTimeout(twOutArm);b.classList.remove("armed");b.textContent=T.twLogout;twApi({cmd:"logout"})}else{b.classList.add("armed");b.textContent=T.twSure;twOutArm=setTimeout(function(){b.classList.remove("armed");b.textContent=T.twLogout},4000)}};
+["command","drops","records","bets"].forEach(function(f){$("twF-"+f).onchange=function(){var o={};o[f]=this.checked;twApi({cmd:"features",features:o})};txt("twL-"+f,T.twF[f])});
+$("twCidSave").onclick=function(){twApi({cmd:"clientId",clientId:$("twCidIn").value}).then(function(r){set($("twCidNote"),r&&r.ok?T.twCidOk:T.twCidBad)})};
+txt("l-tw",T.tw);txt("twLogin",T.twLogin);txt("twOut",T.twLogout);txt("twCancel",T.twCancel);txt("twOpen",T.twOpenBtn);txt("twDevHelp",T.twDevHelp);txt("twHelp",T.twHelp);txt("twCidHelp",T.twCidHelp);txt("twCidSave",T.twCidSave);
+function msList(total){var a=[],m=50;while(m<=total){a.push(m);m=m===50?100:m===100?250:m===250?500:m+500}return {done:a,next:m}}
+var msKey="";
+function renderMilestones(s){
+  var k=s.total+":"+JSON.stringify(s.records||{})+cs;if(k===msKey)return;msKey=k;
+  var r=msList(s.total),prev=r.done.length?r.done[r.done.length-1]:0;
+  set($("msNext"),T.msNextT.replace("{m}",fmt.format(r.next)).replace("{l}",fmt.format(r.next-s.total)));
+  width($("msBar"),(s.total-prev)/(r.next-prev)*100);
+  // when was each milestone reached: walk the days (chests from before day tracking count first)
+  var days=Object.keys(s.days||{}).sort(),sum=0;days.forEach(function(d){sum+=s.days[d]});
+  var cum=Math.max(0,s.total-sum),di=0,when={};
+  r.done.forEach(function(m){while(cum<m&&di<days.length){cum+=s.days[days[di]];di++}if(cum>=m&&di>0)when[m]=days[di-1]});
+  var L=$("msList");L.textContent="";
+  if(!r.done.length){var e=document.createElement("div");e.className="msNone";e.textContent=T.msNoMs;L.appendChild(e)}
+  r.done.slice(-8).forEach(function(m){var c=document.createElement("div");c.className="msChip";c.textContent=fmt.format(m);var sm=document.createElement("small");sm.textContent=when[m]?new Date(when[m]+"T12:00:00").toLocaleDateString(loc,{day:"numeric",month:"numeric",year:"2-digit"}):"🎉";c.appendChild(sm);L.appendChild(c)});
+  var c2=document.createElement("div");c2.className="msChip todo";c2.textContent=fmt.format(r.next);var sm2=document.createElement("small");sm2.textContent="🔒";c2.appendChild(sm2);L.appendChild(c2);
+  var R=$("msRec");R.textContent="";var rs=s.records||{},any=false;
+  var dfmt=function(x){return x.toLocaleDateString(loc,{day:"numeric",month:"numeric",year:"2-digit"})};
+  ["game","day","week","loot","pace"].forEach(function(k){
+    var r=rs[k],L2=T.recL[k],row=document.createElement("div");row.className="msRec"+(r?"":" none");
+    var a=document.createElement("span");a.textContent=L2[0];
+    var b=document.createElement("b");b.textContent=r?fmt.format(r.n)+" "+L2[1]:"–";
+    var d=document.createElement("span");d.className="mut msWhen";
+    if(r){any=true;var w=typeof r.at==="number"?dfmt(new Date(r.at)):dfmt(new Date(r.at+"T12:00:00"));d.textContent=(k==="week"?T.recWeekOf+" ":"")+w+(r.prev?" · "+T.recPrev+" "+fmt.format(r.prev):"")}
+    row.appendChild(a);row.appendChild(b);row.appendChild(d);R.appendChild(row)});
+  if(!any){var e2=document.createElement("div");e2.className="msNone";e2.textContent=T.msNoRec;R.appendChild(e2)}
+}
+txt("l-ms",T.ms);txt("l-msDone",T.msDone);txt("l-msRec",T.msRecT);
+/* language: CZ / EN switch, saved in the plugin (and here, so the page opens in it right away) */
+var langBusy=false;
+function langCheck(s){
+  if(!s.lang||s.lang===(cs?"cs":"en")||langBusy)return false;
+  langBusy=true;try{localStorage.setItem("cc-lang",s.lang)}catch(e){}location.reload();return true;
+}
+[].forEach.call(document.querySelectorAll("#langSw button"),function(b){
+  b.classList.toggle("on",b.getAttribute("data-l")===(cs?"cs":"en"));
+  b.title=T.langTip;
+  b.onclick=function(){var l=b.getAttribute("data-l");if(l===(cs?"cs":"en"))return;
+    fetch("/api/lang",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({lang:l})}).then(function(r){if(!r.ok)throw 0;langCheck({lang:l})}).catch(function(){try{localStorage.setItem("cc-lang",l)}catch(e){}location.reload()})};
+});
+function render(s){
+  if(langCheck(s))return;
+  fxCheck(s);evCheck(s);sndCheck(s);
+  last=s;
+  if(!built)build(s);
+  set($("total"),fmt.format(s.total));set($("today"),fmt.format(s.today));
+  set($("session"),fmt.format(s.game));
+  $("endGame").disabled=!s.game;set($("xp"),fmt.format(s.xp));
+  set($("tokens"),s.tokens?T.yes:T.no);
+  renderTreasure(s);
+  renderPace(s);
+  renderSummary(s);
+  wrTouch(s);
+  renderTwitch(s);
+  renderMilestones(s);
+  var L=s.level;
+  set($("level2"),L.level);set($("lvlName"),T.level+" "+L.level);
+  set($("xpText"),fmt.format(s.xp)+" "+T.xpOf);
+  width($("lvlbar"),(s.xp-L.from)/(L.to-L.from)*100);
+  set($("lvlNext"),fmt.format(L.to-s.xp)+" XP "+T.lvlNext);
+  renderGames(s.games||[]);
+  updateModal();
+  renderLog(s.rewards||[]);
+  var next=null,cnt=0;
+  s.achievements.forEach(function(a,i){
+    var on=a.done,el=achEls[i];
+    if(el.classList.contains("on")!==on){el.classList.toggle("on",on);el.children[0].innerHTML=svg(on?"trophy":"lock")}
+    set(el.children[4],on?"":fmt.format(a.value)+" / "+fmt.format(a.at));
+    if(on)cnt++;
+    // "next" = the unfinished one you are closest to
+    else if(!next||a.value/a.at>next.value/next.at)next=a;
+  });
+  set($("achc"),cnt+" / "+s.achievements.length);
+  var tc=[[0,0],[0,0],[0,0],[0,0]];s.achievements.forEach(function(a){var t=tier(a);tc[t][1]++;if(a.done)tc[t][0]++});
+  var tk=JSON.stringify(tc);if($("tiers").dk!==tk){$("tiers").dk=tk;$("tiers").textContent="";for(var ti=3;ti>=0;ti--){var sp=document.createElement("span");sp.style.setProperty("--tc",TIER_C[ti]);sp.textContent=T.tiers[ti];var em=document.createElement("em");em.textContent=tc[ti][0]+" / "+tc[ti][1];sp.appendChild(em);$("tiers").appendChild(sp)}}
+  if(next){
+    width($("bar"),next.value/next.at*100);
+    set($("nextName"),nm(next)+" – "+(cs?next.dcs:next.den));
+    set($("nextCount"),fmt.format(next.value)+" / "+fmt.format(next.at)+"  ("+fmt.format(Math.max(0,next.at-next.value))+" "+T.left+")");
+  }else{
+    width($("bar"),100);set($("nextName"),T.done);set($("nextCount"),"");
+  }
+  var qs=s.quests||[];
+  var day=qs.filter(function(q){return q.period==="day"}),week=qs.filter(function(q){return q.period==="week"});
+  questRows("qday",day,1);questRows("qweek",week,1);
+  questRows("qmini",qs.filter(function(q){return !q.done}).slice(0,3),0);
+  set($("qsum"),qs.filter(function(q){return q.done}).length+" / "+qs.length);set($("qdone"),qs.filter(function(q){return q.done}).length+" / "+qs.length);
+  resets();
+  var cats=(s.treasure&&s.treasure.cats)||[];
+  var now=new Date(),vals=[],max=1;
+  for(var i=13;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);var v=s.days[key(d)]||0;vals.push([d,v]);if(v>max)max=v}
+  charts.forEach(function(bars){vals.forEach(function(p,i){
+    var c=bars[i];
+    set(c.children[0],p[1]||"");
+    var h=p[1]?Math.max(4,Math.round(p[1]/max*70))+"px":"2px";
+    if(c.children[1].style.height!==h)c.children[1].style.height=h;
+    set(c.children[2],p[0].getDate()+"."+(p[0].getMonth()+1));
+    var dd=(s.dayDrops||{})[key(p[0])]||{},dk=JSON.stringify(dd);
+    if(c.dk!==dk){
+      c.dk=dk;var box=c.children[3];box.textContent="";var tip=[];
+      var rareCat=null;
+      // at most 3 marks per day (rarest first), the rest as "+N"
+      var marks=[],MAXM=3;
+      cats.forEach(function(cat){var k=dd[cat.id]||0;if(k&&cat.rare&&!rareCat)rareCat=cat;for(var j=0;j<k;j++)marks.push(cat)});
+      marks.sort(function(x,y){return (y.rare?1:0)-(x.rare?1:0)});
+      marks.slice(0,marks.length>MAXM?MAXM-1:MAXM).forEach(function(cat){if(cat.rare){var e=document.createElement("span");e.className="ri";e.style.setProperty("--c",cat.color);e.textContent=cat.icon;box.appendChild(e)}else{var b=document.createElement("b");b.style.setProperty("--c",cat.color);box.appendChild(b)}});
+      if(marks.length>MAXM){var mo=document.createElement("em");mo.className="more";mo.textContent="+"+(marks.length-MAXM+1);box.appendChild(mo)}
+      cats.forEach(function(cat){var k=dd[cat.id]||0;if(k)tip.push(cat.icon+" "+nm(cat)+(k>1?" ×"+k:""))});
+      c.classList.toggle("rare",!!rareCat);if(rareCat)c.style.setProperty("--c",rareCat.color);
+      c.classList.toggle("hit",tip.length>0);
+      c.title=p[0].getDate()+"."+(p[0].getMonth()+1)+": "+fmt.format(p[1])+" "+T.chestsW+(tip.length?"\n"+tip.join("\n"):"\n"+T.noDrop);
+    }
+  })});
+  if(!legendDone&&cats.length){legendDone=true;["legend","legend2"].forEach(function(id){cats.slice().sort(function(a,b){return (b.rare?1:0)-(a.rare?1:0)}).forEach(function(cat){var sp=document.createElement("span");if(cat.rare)sp.className="rare";sp.style.setProperty("--c",cat.color);var i=document.createElement("i");i.style.setProperty("--c",cat.color);sp.appendChild(i);sp.appendChild(document.createTextNode(cat.icon+" "+nm(cat)));$(id).appendChild(sp)})})}
+}
+function post(d){if(demo)return;fetch("/api/add",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({delta:d})}).catch(function(){})}
+$("plus").onclick=function(){post(1)};$("minus").onclick=function(){post(-1)};
+txt("endGame",T.endGame);$("endGame").title=T.endTip;
+$("endGame").onclick=function(){
+  gameApi({cmd:"end"}).then(function(r){if(r&&r.ok){set($("endNote"),T.endDone);setTimeout(function(){set($("endNote"),"")},3000)}});
+};
+function conn(ok){$("dot").className="dot"+(ok?" live":"");set($("conn"),demo?T.demoConn:ok?T.live:T.off)}
+function connect(){
+  var es=new EventSource("/api/events");
+  es.onopen=function(){conn(true)};
+  es.onmessage=function(e){conn(true);try{var d=JSON.parse(e.data);real=d;if(!demo)render(d)}catch(x){if(window.console)console.error(x)}};
+  es.onerror=function(){conn(false)};
+}
+// preview mode: random data from /api/demo, real data untouched, every change locked
+var demo=false,real=null;
+function demoLoad(){fetch("/api/demo").then(function(r){return r.json()}).then(function(d){if(!demo)return;fxPrev=null;render(d)}).catch(function(){})}
+function setDemo(on){
+  demo=on;document.body.classList.toggle("demo",on);$("demoBtn").classList.toggle("on",on);
+  if(typeof closeModal==="function"&&modalGame)closeModal();
+  fxPrev=null;sndTotal=null;evBase=null;sumKey="";conn(true);
+  if(on)demoLoad();else if(real)render(real);else fetch("/api/state").then(function(r){return r.json()}).then(render).catch(function(){});
+}
+txt("demoBtn",T.demo);$("demoBtn").title=T.demoTip;txt("demoTxt",T.demoTxt);txt("demoNew",T.demoNew);txt("demoOff",T.demoOff);
+$("demoBtn").onclick=function(){setDemo(!demo)};$("demoOff").onclick=function(){setDemo(false)};$("demoNew").onclick=demoLoad;
+conn(false);connect();
+// midnight rollover: reload so "today", quests and history shift; countdowns tick every 30 s
+setInterval(function(){
+  resets();
+  var k=key(new Date());if(k!==lastKey&&!demo){lastKey=k;fetch("/api/state").then(function(r){return r.json()}).then(render).catch(function(){})}
+},30000);
+})();
+</script>
+</body>
+</html>

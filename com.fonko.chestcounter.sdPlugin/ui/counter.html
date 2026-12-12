@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Fortnite Chest Counter</title>
+<style>
+html,body{margin:0;background:#2d2d2d;color:#d8d8d8;font:9pt "Segoe UI",system-ui,Arial,sans-serif}
+body{padding:10px 12px}
+.item{display:flex;align-items:center;margin:0 0 8px;min-height:28px}
+.item>label{width:90px;flex:none;color:#d8d8d8}
+.key{flex:1;min-width:0;display:flex;gap:6px}
+.cap{flex:1;min-width:0;background:#3d3d3d;color:#fff;border:1px solid #555;border-radius:4px;padding:5px 8px;text-align:left;font:inherit;cursor:pointer;height:28px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cap:hover{border-color:#888}
+.cap.rec{border-color:#f5c542;color:#f5c542;box-shadow:0 0 0 1px #f5c542 inset}
+.cap.empty{color:#999}
+.x{background:#3d3d3d;color:#ccc;border:1px solid #555;border-radius:4px;width:28px;height:28px;cursor:pointer;font:inherit;padding:0}
+.x:hover{border-color:#888;color:#fff}
+.hr{border:0;border-top:1px solid #444;margin:12px 0}
+.stats{display:flex;gap:16px;color:#aaa}
+.stats b{color:#f5c542;font-size:11pt}
+.note{color:#9a9a9a;font-size:8.5pt;margin:2px 0 8px;line-height:1.35}
+.warn{color:#ffb4a0}
+.btn{background:#3d3d3d;color:#e0e0e0;border:1px solid #555;border-radius:4px;padding:5px 10px;font:inherit;cursor:pointer}
+.btn:hover{border-color:#888;color:#fff}
+.btn.danger.armed{background:#7a2323;border-color:#c44;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.langSw{display:flex;border:1px solid #555;border-radius:4px;overflow:hidden}
+.langSw button{background:#3d3d3d;color:#bbb;border:0;padding:5px 14px;font:inherit;font-weight:600;cursor:pointer}
+.langSw button.on{background:#f5c542;color:#222}
+</style>
+</head>
+<body>
+<div class="item"><label id="t-plus">+1 hotkey</label><div class="key"><button class="cap empty" id="cap-plus"></button><button class="x" id="x-plus" title="Clear">✕</button></div></div>
+<div class="item"><label id="t-minus">−1 hotkey</label><div class="key"><button class="cap empty" id="cap-minus"></button><button class="x" id="x-minus" title="Clear">✕</button></div></div>
+<div class="note" id="note"></div>
+<div class="note warn" id="status" style="display:none"></div>
+<hr class="hr">
+<div class="stats"><div><b id="total">0</b><br><span id="t-total">Total</span></div><div><b id="today">0</b><br><span id="t-today">Today</span></div><div><b id="session">0</b><br><span id="t-session">Session</span></div></div>
+<div class="stats" style="margin-top:8px"><div><b id="tokens" style="color:#7dd3fc">0</b><br><span id="t-tokens">Tokens</span></div><div><b id="level">1</b><br><span id="t-level">Level</span></div><div><b id="quests">0 / 0</b><br><span id="t-quests">Quests</span></div></div>
+<hr class="hr">
+<div class="row"><button class="btn" id="open"></button><button class="btn danger" id="reset"></button></div>
+<hr class="hr">
+<div class="item"><label id="t-lang">Language</label><div class="langSw" id="langSw"><button data-l="cs">CZ</button><button data-l="en">EN</button></div></div>
+<script>
+(function(){
+var D={cs:{lang:"Jazyk",plus:"Klávesa +1",minus:"Klávesa −1",press:"Stiskni klávesy…",none:"Nenastaveno",note:"Klikni do pole a stiskni klávesu (volitelně s Ctrl / Alt / Shift). Funguje i když je hra v popředí. Krátký stisk = +1 chestka. PODRŽENÍ tlačítka nebo klávesy +1 (cca 0,7 s) uloží hru a začne novou.",mac:"Globální klávesy zatím fungují jen ve Windows. Počítání tlačítkem funguje všude.",err:"Globální klávesy se nepodařilo spustit. Zkus je nastavit znovu, případně restartuj Stream Deck.",total:"Celkem",today:"Dnes",session:"Hra",tokens:"Token",yes:"Padl",no:"Nepadl",level:"Level",quests:"Úkoly",open:"Otevřít statistiky",reset:"Vynulovat vše",sure:"Opravdu? Klikni znovu",clear:"Smazat"},en:{lang:"Language",plus:"+1 hotkey",minus:"−1 hotkey",press:"Press keys…",none:"Not set",note:"Click a field and press a key (optionally with Ctrl / Alt / Shift). Works while your game is focused. Tap = +1 chest. HOLD the key or hotkey +1 (about 0.7 s) to save the game and start a new one.",mac:"Global hotkeys currently work on Windows only. The key button works everywhere.",err:"Global hotkeys could not be started. Try setting them again or restart Stream Deck.",total:"Total",today:"Today",session:"Game",tokens:"Token",yes:"Dropped",no:"Not yet",level:"Level",quests:"Quests",open:"Open stats",reset:"Reset all",sure:"Sure? Click again",clear:"Clear"}};
+var cs=(navigator.language||"").toLowerCase().indexOf("cs")===0,T=D[cs?"cs":"en"],lastS=null;
+function $(id){return document.getElementById(id)}
+function texts(){
+$("t-plus").textContent=T.plus;$("t-minus").textContent=T.minus;$("note").textContent=T.note;
+$("t-total").textContent=T.total;$("t-today").textContent=T.today;$("t-session").textContent=T.session;
+$("t-tokens").textContent=T.tokens;$("t-level").textContent=T.level;$("t-quests").textContent=T.quests;
+$("open").textContent=T.open;$("reset").textContent=T.reset;
+$("x-plus").title=$("x-minus").title=T.clear;
+$("t-lang").textContent=T.lang;[].forEach.call(document.querySelectorAll("#langSw button"),function(b){b.classList.toggle("on",b.getAttribute("data-l")===(cs?"cs":"en"))});
+show("plus");show("minus");if(lastS)apply(lastS)}
+function setLang(l){if((l==="cs")===cs&&T===D[l])return;cs=l==="cs";T=D[l];texts()}
+
+var ws=null,actionUUID="",ctx="",recording=null,hk={plus:null,minus:null};
+
+function send(payload){
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({event:"sendToPlugin",action:actionUUID,context:ctx,payload:payload}));
+}
+function show(which){
+  var el=$("cap-"+which),h=hk[which];
+  el.classList.toggle("rec",recording===which);
+  if(recording===which){el.textContent=T.press;el.classList.remove("empty")}
+  else if(h){el.textContent=h.label;el.classList.remove("empty")}
+  else{el.textContent=T.none;el.classList.add("empty")}
+}
+function stopRec(){var r=recording;recording=null;if(r)show(r)}
+
+var NAMES={8:"Backspace",9:"Tab",13:"Enter",19:"Pause",20:"CapsLock",27:"Esc",32:"Space",33:"PageUp",34:"PageDown",35:"End",36:"Home",37:"←",38:"↑",39:"→",40:"↓",45:"Insert",46:"Delete",106:"Num *",107:"Num +",109:"Num -",110:"Num .",111:"Num /",144:"NumLock",145:"ScrollLock",186:";",187:"=",188:",",189:"-",190:".",191:"/",192:"`",219:"[",220:"\\",221:"]",222:"'"};
+function keyName(e){
+  var k=e.keyCode;
+  if(k>=65&&k<=90)return String.fromCharCode(k);
+  if(k>=48&&k<=57)return String.fromCharCode(k);
+  if(k>=96&&k<=105)return "Num "+(k-96);
+  if(k>=112&&k<=135)return "F"+(k-111);
+  return NAMES[k]||("Key "+k);
+}
+var MODS={16:1,17:1,18:1,91:1,92:1,93:1,229:1};
+document.addEventListener("keydown",function(e){
+  if(!recording)return;
+  e.preventDefault();e.stopPropagation();
+  if(MODS[e.keyCode])return; // wait for the real key
+  if(e.keyCode===27){stopRec();return}
+  var h={vk:e.keyCode,ctrl:e.ctrlKey,alt:e.altKey,shift:e.shiftKey};
+  var parts=[];if(h.ctrl)parts.push("Ctrl");if(h.alt)parts.push("Alt");if(h.shift)parts.push("Shift");
+  parts.push(keyName(e));h.label=parts.join(" + ");
+  var w=recording;recording=null;hk[w]=h;show(w);
+  send({cmd:"setHotkey",which:w,hotkey:h});
+},true);
+["plus","minus"].forEach(function(w){
+  $("cap-"+w).addEventListener("click",function(){var o=recording;recording=w;if(o)show(o);show(w);this.focus()});
+  $("cap-"+w).addEventListener("blur",function(){if(recording===w)stopRec()});
+  $("x-"+w).addEventListener("click",function(){recording=null;hk[w]=null;show(w);send({cmd:"setHotkey",which:w,hotkey:null})});
+});
+$("open").addEventListener("click",function(){send({cmd:"openStats"})});
+[].forEach.call(document.querySelectorAll("#langSw button"),function(b){b.addEventListener("click",function(){var l=b.getAttribute("data-l");setLang(l);send({cmd:"lang",lang:l})})});
+var armTimer=null;
+$("reset").addEventListener("click",function(){
+  var b=$("reset");
+  if(b.classList.contains("armed")){clearTimeout(armTimer);b.classList.remove("armed");b.textContent=T.reset;send({cmd:"reset"})}
+  else{b.classList.add("armed");b.textContent=T.sure;armTimer=setTimeout(function(){b.classList.remove("armed");b.textContent=T.reset},4000)}
+});
+
+function apply(s){
+  lastS=s;if(s.lang&&s.lang!==(cs?"cs":"en")){setLang(s.lang);return}
+  $("total").textContent=s.total;$("today").textContent=s.today;$("session").textContent=s.game;
+  $("tokens").textContent=s.tokens?T.yes:T.no;$("level").textContent=s.level||1;$("quests").textContent=(s.questsDone||0)+" / "+(s.questsAll||0);
+  if(!recording){hk.plus=s.hotkeys.plus;hk.minus=s.hotkeys.minus;show("plus");show("minus")}
+  var st=$("status");
+  if(s.platform!=="win32"){st.textContent=T.mac;st.style.display=""}
+  else if(s.hotkeyStatus==="error"){st.textContent=T.err;st.style.display=""}
+  else st.style.display="none";
+}
+texts();
+
+window.connectElgatoStreamDeckSocket=function(port,uuid,registerEvent,info,actionInfo){
+  ctx=uuid;
+  try{actionUUID=JSON.parse(actionInfo).action}catch(e){}
+  ws=new WebSocket("ws://127.0.0.1:"+port);
+  ws.onopen=function(){
+    ws.send(JSON.stringify({event:registerEvent,uuid:uuid}));
+    send({cmd:"get"});
+  };
+  ws.onmessage=function(m){
+    var d;try{d=JSON.parse(m.data)}catch(e){return}
+    if(d.event==="sendToPropertyInspector"&&d.payload&&d.payload.type==="state")apply(d.payload);
+  };
+};
+})();
+</script>
+</body>
+</html>

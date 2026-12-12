@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Treasure Drop</title>
+<style>
+html,body{margin:0;background:#2d2d2d;color:#d8d8d8;font:9pt "Segoe UI",system-ui,Arial,sans-serif}
+body{padding:10px 12px}
+.item{display:flex;align-items:center;margin:0 0 8px;min-height:28px}
+.item>label{width:90px;flex:none}
+select{flex:1;min-width:0;background:#3d3d3d;color:#fff;border:1px solid #555;border-radius:4px;padding:4px 6px;font:inherit;height:28px}
+select:focus{outline:none;border-color:#f5c542}
+.note{color:#9a9a9a;font-size:8.5pt;margin:2px 0 8px;line-height:1.35}
+.odds{color:#c9c9c9}
+.odds b{color:#f5c542}
+.langSw{display:flex;border:1px solid #555;border-radius:4px;overflow:hidden}
+.langSw button{background:#3d3d3d;color:#bbb;border:0;padding:5px 14px;font:inherit;font-weight:600;cursor:pointer}
+.langSw button.on{background:#f5c542;color:#222}
+</style>
+</head>
+<body>
+<div class="item"><label id="t-pick">Treasure</label><select id="pick"></select></div>
+<div class="note odds" id="odds"></div>
+<div class="note" id="note"></div>
+<div class="item" style="margin-top:10px"><label id="t-lang">Language</label><div class="langSw" id="langSw"><button data-l="cs">CZ</button><button data-l="en">EN</button></div></div>
+<script>
+(function(){
+var LIST=[["gizmo","🔺 Gizmo","🔺 Gizmo",127,0],["loading","🖼️ Loading screen","🖼️ Loading Screen",272,5],["jam","🎵 Jam Track","🎵 Jam Track",391,5],["pickaxe","⛏️ Krumpáč nebo batoh","⛏️ Pickaxe or Back Bling",568,5],["vehicle","🚗 Vozidlo a polep","🚗 Vehicle & Decal",3907,5],["shop","🪙 Pirate Shop Access (token)","🪙 Pirate Shop Access (token)",137500,1],["gold","👑 Zlatý outfit","👑 Gold Outfit",195313,5]];
+var D={cs:{lang:"Jazyk",pick:"Poklad",note:"Klepnutí = zapíše tento poklad do aktuální hry (oslava na klávesách i na stránce). Podržení = vezme poslední zápis zpět. Když už máš všechny kusy (např. 5 / 5 nebo token), klávesa ukáže výstrahu.",odds:"Šance z chestky 1 :",cap:"max. kusů",inf:"bez limitu",tok:"padá jen jednou"},en:{lang:"Language",pick:"Treasure",note:"Tap = logs this treasure in the current game (celebration on the keys and on the page). Hold = takes the last one back. When you already have them all (e.g. 5 / 5 or the token), the key shows an alert.",odds:"Odds per chest 1 in",cap:"max items",inf:"no limit",tok:"drops only once"}};
+var cs=(navigator.language||"").toLowerCase().indexOf("cs")===0,T=D[cs?"cs":"en"];
+function $(id){return document.getElementById(id)}
+function texts(){
+  var v=$("pick").value;$("t-pick").textContent=T.pick;$("note").textContent=T.note;$("t-lang").textContent=T.lang;
+  $("pick").textContent="";LIST.forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=cs?x[1]:x[2];$("pick").appendChild(o)});
+  if(v)$("pick").value=v;
+  [].forEach.call(document.querySelectorAll("#langSw button"),function(b){b.classList.toggle("on",b.getAttribute("data-l")===(cs?"cs":"en"))});
+  if(typeof info==="function")info();
+}
+function setLang(l){if(l!=="cs"&&l!=="en")return;cs=l==="cs";T=D[l];texts()}
+texts();
+var ws=null,ctx="",actionUUID="",settings={treasure:"gizmo"};
+function send(p){if(ws&&ws.readyState===1)ws.send(JSON.stringify({event:"sendToPlugin",action:actionUUID,context:ctx,payload:p}))}
+[].forEach.call(document.querySelectorAll("#langSw button"),function(b){b.addEventListener("click",function(){var l=b.getAttribute("data-l");setLang(l);send({cmd:"lang",lang:l})})});
+function info(){var x=LIST.filter(function(l){return l[0]===$("pick").value})[0];if(!x)return;
+  $("odds").innerHTML="";var b=document.createElement("b");b.textContent=x[3].toLocaleString(cs?"cs-CZ":"en-US");
+  $("odds").appendChild(document.createTextNode(T.odds+" "));$("odds").appendChild(b);
+  $("odds").appendChild(document.createTextNode(" · "+(x[4]===0?T.inf:x[4]===1?T.tok:T.cap+" "+x[4])))}
+$("pick").onchange=function(){settings.treasure=$("pick").value;info();
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify({event:"setSettings",context:ctx,payload:settings}))};
+window.connectElgatoStreamDeckSocket=function(port,uuid,registerEvent,inf,actionInfo){
+  ctx=uuid;
+  try{var ai=JSON.parse(actionInfo);actionUUID=ai.action;var s=ai.payload.settings||{};if(s.treasure)settings.treasure=s.treasure}catch(e){}
+  $("pick").value=settings.treasure;info();
+  ws=new WebSocket("ws://127.0.0.1:"+port);
+  ws.onopen=function(){ws.send(JSON.stringify({event:registerEvent,uuid:uuid}));send({cmd:"get"})};
+  ws.onmessage=function(m){var d;try{d=JSON.parse(m.data)}catch(e){return}
+    if(d.event==="sendToPropertyInspector"&&d.payload&&d.payload.lang&&d.payload.lang!==(cs?"cs":"en"))setLang(d.payload.lang);
+    if(d.event==="didReceiveSettings"&&d.payload&&d.payload.settings&&d.payload.settings.treasure){settings.treasure=d.payload.settings.treasure;$("pick").value=settings.treasure;info()}};
+};
+$("pick").value="gizmo";info();
+})();
+</script>
+</body>
+</html>

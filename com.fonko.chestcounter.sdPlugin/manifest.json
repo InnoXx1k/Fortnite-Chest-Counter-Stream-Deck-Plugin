@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "Name": "Fortnite Chest Counter",
+  "Version": "1.5.1.1",
+  "Author": "Fonko",
+  "UUID": "com.fonko.chestcounter",
+  "Description": "Chest counter and treasure log for Stream Deck. Windows only. Unofficial fan project, not affiliated with Epic Games, Inc.",
+  "Icon": "imgs/plugin/marketplace",
+  "Category": "Fortnite Chest Counter",
+  "CategoryIcon": "imgs/plugin/category-icon",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "Name": "Chest Counter",
+      "UUID": "com.fonko.chestcounter.counter",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Press to add a chest. Set hotkeys for +1 / -1 below the key.",
+      "PropertyInspectorPath": "ui/counter.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Treasure Drop",
+      "UUID": "com.fonko.chestcounter.treasure",
+      "Icon": "imgs/actions/treasure/icon",
+      "Tooltip": "Tap to log a treasure drop (gizmo, token, gold outfit…) in the current game. Hold to take the last one back. Pick the treasure below the key.",
+      "PropertyInspectorPath": "ui/treasure.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/treasure/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Chest Stats",
+      "UUID": "com.fonko.chestcounter.stats",
+      "Icon": "imgs/actions/stats/icon",
+      "Tooltip": "Opens the chest stats dashboard in your browser.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/stats/key",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}
