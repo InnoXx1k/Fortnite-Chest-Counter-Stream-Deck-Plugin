@@ -1,0 +1,38 @@
+/**
+ * What the shared code needs from the program it runs in: a log and a place to keep the data.
+ * The Stream Deck plugin points these at the Stream Deck SDK (global settings, plugin log),
+ * the desktop app at a JSON file in its own folder. Nothing else in src/ knows which one it is.
+ */
+export const host = {
+  /** "plugin" or "app": when both run, the app keeps the data and the plugin controls it (sync.js) */
+  role: "plugin",
+  log: {
+    error: (...a) => console.error(...a),
+    warn: (...a) => console.warn(...a),
+  },
+  /** Returns the saved data object ({} when there is none). */
+  load: async () => ({}),
+  /** Saves the whole data object. */
+  save: async () => {},
+  // Optional, only the desktop app has these (the stats page hides what is missing):
+  /** -> { active, list: [{ id, name }] } profiles (solo / duo / squad / other accounts) */
+  profiles: null,
+  /** (t, profileId) -> Promise<boolean> moves a saved game to another profile */
+  moveGame: null,
+  /** -> { soundId: version } effects the user replaced with their own file */
+  customSounds: null,
+  /** (soundId) -> { file, type } | null */
+  soundFile: null,
+  /** -> true when a Discord webhook is set */
+  discordReady: null,
+  /** (pngBuffer, text) -> Promise<boolean> posts the day summary to Discord */
+  discord: null,
+};
+
+export function setHost(h) {
+  if (h.log) Object.assign(host.log, h.log);
+  if (h.load) host.load = h.load;
+  if (h.save) host.save = h.save;
+  if (h.role === "app" || h.role === "plugin") host.role = h.role;
+  for (const k of ["profiles", "moveGame", "customSounds", "soundFile", "discordReady", "discord", "onLink"]) if (typeof h[k] === "function") host[k] = h[k];
+}

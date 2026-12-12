@@ -14,12 +14,13 @@ for (const arch of ["x64", "arm64"]) {
   const file = execFileSync(npm, ["pack", pkg, "--silent", "--pack-destination", tmp], { encoding: "utf8", shell: process.platform === "win32" }).trim().split("\n").pop();
   const dir = path.join(tmp, arch);
   mkdirSync(dir);
-  execFileSync("tar", ["xzf", path.join(tmp, file), "-C", dir]);
+  // Relative paths: Git Bash tar on Windows reads "C:\\..." as a remote host.
+  execFileSync("tar", ["xzf", file, "-C", arch], { cwd: tmp });
   mkdirSync(path.join(out, `win32_${arch}`), { recursive: true });
   copyFileSync(path.join(dir, "package", `win32_${arch}`, "koffi.node"), path.join(out, `win32_${arch}`, "koffi.node"));
   if (!existsSync(path.join(out, "LICENSE.txt"))) {
     execFileSync(npm, ["pack", `koffi@${VERSION}`, "--silent", "--pack-destination", tmp], { shell: process.platform === "win32" });
-    execFileSync("tar", ["xzf", path.join(tmp, `koffi-${VERSION}.tgz`), "-C", tmp]);
+    execFileSync("tar", ["xzf", `koffi-${VERSION}.tgz`], { cwd: tmp });
     copyFileSync(path.join(tmp, "package", "LICENSE.txt"), path.join(out, "LICENSE.txt"));
   }
 }

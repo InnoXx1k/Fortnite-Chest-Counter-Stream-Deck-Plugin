@@ -9,7 +9,7 @@ await build({
   target: "node24",
   format: "esm",
   outfile: `${out}/plugin.js`,
-  loader: { ".html": "text", ".txt": "text" },
+  loader: { ".html": "text", ".txt": "text", ".mp3": "binary" },
   minify: false,
   sourcemap: false,
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
