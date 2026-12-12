@@ -56,4 +56,4 @@ If this policy changes, the new version will be published here with a new date.
 
 ## Contact
 
-Questions? Open an issue on this project's GitHub page.
+Questions? Email **innoxgamescz@gmail.com** or open an issue at <https://github.com/InnoXx1k/Fortnite-Chest-Counter/issues>.

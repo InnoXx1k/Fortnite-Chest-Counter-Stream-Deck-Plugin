@@ -47,4 +47,4 @@ The Koffi license text is included with the plugin in `bin/koffi/LICENSE.txt`.
 
 ## Contact
 
-For legal questions, open an issue on this project's GitHub page.
+For legal questions, email **innoxgamescz@gmail.com** or open an issue at <https://github.com/InnoXx1k/Fortnite-Chest-Counter/issues>.
