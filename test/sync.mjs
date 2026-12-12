@@ -3,13 +3,19 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { peerRole } from "../src/sync.js";
 
+// the test needs the port to itself and runs the peers as plain node processes (Linux / macOS CI)
+if (process.platform === "win32" || (await peerRole(28999)) !== null) {
+  console.log("sync: skipped (Windows or port 28999 busy)");
+  process.exit(0);
+}
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ccsync-"));
 const bundle = path.join(dir, "peer.mjs");
-await build({ entryPoints: [new URL("./fixtures/sync-peer.mjs", import.meta.url).pathname], bundle: true, platform: "node", target: "node20", format: "esm", outfile: bundle, loader: { ".html": "text", ".txt": "text", ".mp3": "binary" }, external: ["ws", "koffi"], logLevel: "error", banner: { js: "import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);" } });
+await build({ entryPoints: [fileURLToPath(new URL("./fixtures/sync-peer.mjs", import.meta.url))], bundle: true, platform: "node", target: "node20", format: "esm", outfile: bundle, loader: { ".html": "text", ".txt": "text", ".mp3": "binary" }, external: ["ws", "koffi"], logLevel: "error", banner: { js: "import { createRequire as __cr } from 'module'; const require = __cr(import.meta.url);" } });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function peer(role, data, env = {}) {
   const file = path.join(dir, role + ".json");
@@ -29,10 +35,6 @@ function peer(role, data, env = {}) {
 }
 const base = { total: 10, game: 0, days: { "2026-12-01": 10 }, games: [{ t: 1764583200000, n: 10 }] };
 
-if ((await peerRole(28999)) !== null || process.platform === "win32") {
-  console.log("sync: port 28999 busy, skipped");
-  process.exit(0);
-}
 // 1) plugin alone, then the app starts: the plugin hands the port over and becomes the remote
 const plug = peer("plugin", base);
 let r = await plug.next("ready");
