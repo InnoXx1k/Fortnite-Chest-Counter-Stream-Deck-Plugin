@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.0
+## 1.6.1
 Everything the desktop app has that fits a Stream Deck plugin:
 - **Game tags**: Solo, Duo, Trio, Squad and your own. Every saved game carries the tag you picked; History shows it, filters by it and lets you change it. New **Game Tag** key: shows the tag, a tap picks the next one.
 - New **Game Timer** key: how long the current game runs and your chests per minute.

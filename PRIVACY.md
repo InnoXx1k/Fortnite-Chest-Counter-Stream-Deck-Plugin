@@ -1,6 +1,6 @@
 # Privacy Policy
 
-*Fortnite Chest Counter for Stream Deck. Last updated: December 13, 2026 (added Discord, daily backups and friends' leaderboards, version 1.7).*
+*Fortnite Chest Counter for Stream Deck. Last updated: December 13, 2026 (added Discord, daily backups and friends' leaderboards, version 1.6.1).*
 
 Short version: the plugin collects nothing. Your data stays on your computer, and nothing is sent to the developer or to anyone else. The only network connections are Twitch, Discord and friends' leaderboards, and only if you turn them on yourself.
 
