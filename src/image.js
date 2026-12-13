@@ -111,3 +111,32 @@ ${od ? `<text x="72" y="25" text-anchor="middle" font-family="Arial, Helvetica, 
 ${sub ? `<text x="72" y="137" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" fill="#c9cce0">${esc(sub)}</text>` : ""}
 </svg>`;
 }
+
+const keyBg = `<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f4a"/><stop offset="1" stop-color="#14162a"/></linearGradient></defs>
+<rect x="2" y="2" width="140" height="140" rx="26" fill="url(#bg)"/>
+<rect x="2" y="2" width="140" height="140" rx="26" fill="none" stroke="#f5c542" stroke-opacity="0.45" stroke-width="2"/>`;
+const fit = (s, sizes) => sizes[Math.min(sizes.length - 1, Math.max(0, s.length - 4))];
+
+/** Tag key: a label icon, the tag the next saved game gets, and a hint that pressing picks the next one. */
+export function tagSvg(name, hint) {
+  const s = esc(String(name || "–").slice(0, 12));
+  const fs = fit(s, [34, 30, 26, 22, 20, 18, 16, 15, 14]);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+${keyBg}
+<g transform="translate(52 14)" fill="none" stroke="#f5c542" stroke-width="4" stroke-linejoin="round"><path d="M4 4h18l18 18-18 18L4 22z"/></g><circle cx="65" cy="27" r="4" fill="#f5c542"/>
+<text x="72" y="${88 + fs / 3}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${fs}" fill="#ffffff">${s}</text>
+<text x="72" y="128" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#9aa0cc">${esc(hint)}</text>
+</svg>`;
+}
+
+/** Game timer key: how long the current game runs (m:ss or h:mm:ss) and the chests per minute. */
+export function timerSvg(time, sub, running) {
+  const t = esc(time);
+  const fs = t.length <= 5 ? 38 : 30;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+${keyBg}
+<g fill="none" stroke="${running ? "#f5c542" : "#9aa0cc"}" stroke-width="4" stroke-linecap="round"><circle cx="72" cy="38" r="20"/><path d="M72 26v12l8 5M66 12h12"/></g>
+<text x="72" y="${96}" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="${fs}" fill="#ffffff">${t}</text>
+<text x="72" y="126" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#9aa0cc">${esc(sub)}</text>
+</svg>`;
+}
