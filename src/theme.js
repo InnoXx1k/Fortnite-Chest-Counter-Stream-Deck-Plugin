@@ -69,7 +69,7 @@ h1 span{color:inherit!important}.brandF{font-size:12px!important;font-weight:600
 .sub{font-size:12.5px!important;margin:2px 0 18px!important}
 .profTag{color:${th.txt}!important;font-weight:600!important;border:1px solid ${th.line};border-radius:999px;padding:1px 9px;font-size:12px}
 .tabs{position:fixed!important;left:0;top:0;bottom:0;width:190px;z-index:20;flex-direction:column!important;flex-wrap:nowrap!important;gap:2px!important;margin:0!important;padding:14px 8px!important;border-right:1px solid ${sep};background:${th.light ? "#00000005" : "#00000014"}}
-.tab,.tab.wtab{position:relative;display:flex!important;align-items:center;gap:10px;height:36px;padding:0 10px 0 12px!important;text-align:left;background:transparent!important;border:0!important;border-radius:6px!important;color:${th.mut}!important;font-weight:500!important;box-shadow:none!important;font-size:13.5px!important}
+.tab,.tab.wtab{position:relative;display:flex;align-items:center;gap:10px;height:36px;padding:0 10px 0 12px!important;text-align:left;background:transparent!important;border:0!important;border-radius:6px!important;color:${th.mut}!important;font-weight:500!important;box-shadow:none!important;font-size:13.5px!important}
 .tab::before{content:"";width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat}
 ${Object.entries(ICONS).map(([k, d]) => `.tab[data-tab=${k}]{--ic:${icon(d)}}`).join("\n")}
 .tab[data-tab=wrapped]::before{display:none}

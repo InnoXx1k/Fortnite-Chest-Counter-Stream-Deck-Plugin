@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.6.2
+- Fix: with the desktop app running, the stats page (Stats key or browser) is now in the app's look too. Before, it showed the old design because the app served the page and only styled its own window.
+- Fix: the Leaderboard and Settings menu items no longer show on pages where they don't work.
+- New ⚙ button on every game in History: game settings with the game tag (moved here from the 🎁 treasures window) and the season. If a game landed in the wrong season, pick the right one and the season comparison counts it there.
+- Fix: in the desktop app, chests added or removed with a hotkey or a Stream Deck key now play the add / remove sound. A browser tab still plays sounds only after your first click on the page (browser rule).
 - The friends leaderboard links to the privacy policy. PRIVACY.md now has the GDPR details for the leaderboards (controller, legal basis, Google as processor, retention, your rights, complaints) and LEGAL.md has the disclaimer from Epic's Fan Content Policy.
 
 ## 1.6.1

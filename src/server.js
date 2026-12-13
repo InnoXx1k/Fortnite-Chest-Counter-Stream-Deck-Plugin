@@ -325,6 +325,7 @@ export class StatsServer {
           else if (p.cmd === "delete") ok = this.store.deleteGame(p.t);
           else if (p.cmd === "end") ok = this.store.endGame();
           else if (p.cmd === "note") ok = this.store.setGameNote(p.t, p.note);
+          else if (p.cmd === "season") ok = this.store.setGameSeason(p.t, p.season);
           else if (p.cmd === "tag") {
             let list = [];
             try { list = host.profiles ? host.profiles().list.map((x) => x.id) : []; } catch {}

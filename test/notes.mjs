@@ -53,4 +53,21 @@ const mk = () => { const s = new Store(); s._loaded = true; s._scheduleSave = ()
   assert.equal(b.putGame({ game: { t: 1, n: 0 } }), false);
   console.log("ok a game moves with its chests, note and treasures");
 }
+{
+  // a game put in another season by hand (⚙ in History)
+  const s = new Store();
+  s.add(2);
+  s.endGame();
+  const t = s.games[0].t;
+  assert.ok(s.setGameSeason(t, "2026-06-06"));
+  assert.equal(s.games[0].season, "2026-06-06");
+  assert.equal(s.setGameSeason(t, "June"), false);
+  assert.equal(s.games[0].season, "2026-06-06");
+  assert.equal(s.setGameSeason(999, "2026-06-06"), false);
+  const s2 = new Store(); s2._apply(JSON.parse(JSON.stringify(s.data())), true);
+  assert.equal(s2.games[0].season, "2026-06-06");
+  assert.ok(s.setGameSeason(t, ""));
+  assert.equal(s.games[0].season, undefined);
+  console.log("ok a game's season can be picked by hand");
+}
 console.log("notes tests passed");

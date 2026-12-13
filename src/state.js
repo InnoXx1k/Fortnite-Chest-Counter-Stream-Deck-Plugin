@@ -29,6 +29,12 @@ export function cleanTag(v) {
   return /^[a-z0-9]{1,12}$/.test(t) ? t : "";
 }
 
+/** A season picked by hand for one game: the season's start day "YYYY-MM-DD", or "" (season by the game's date). */
+export function cleanSeasonKey(v) {
+  const t = String(v ?? "");
+  return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : "";
+}
+
 /** The user's own seasons for the comparison chart: [{ name, start: "YYYY-MM-DD" }], sorted by start. */
 export function cleanSeasons(v) {
   if (!Array.isArray(v)) return [];
@@ -188,6 +194,8 @@ export class Store {
               if (note) x.note = note;
               const tag = cleanTag(g?.tag);
               if (tag) x.tag = tag;
+              const season = cleanSeasonKey(g?.season);
+              if (season) x.season = season;
               return x;
             })
             .filter((g) => g.t > 0 && g.n > 0)
@@ -557,6 +565,19 @@ export class Store {
     return true;
   }
 
+  /** Puts a saved game in another season by hand (its start day). Empty: the season comes from the game's date again. */
+  setGameSeason(t, season) {
+    const g = this.games.find((x) => x.t === Number(t));
+    if (!g) return false;
+    const v = cleanSeasonKey(season);
+    if (!v && season) return false;
+    if ((g.season || "") === v) return true;
+    if (v) g.season = v;
+    else delete g.season;
+    this._changed({ note: true });
+    return true;
+  }
+
   /** Replaces the user's own seasons. */
   setSeasons(list) {
     this.seasons = cleanSeasons(list);
@@ -589,6 +610,8 @@ export class Store {
     if (note) g.note = note;
     const tag = cleanTag(g0.tag);
     if (tag) g.tag = tag;
+    const season = cleanSeasonKey(g0.season);
+    if (season) g.season = season;
     this.games.push(g);
     this.games.sort((a, b) => a.t - b.t);
     if (this.games.length > MAX_GAMES) this.games.splice(0, this.games.length - MAX_GAMES);
