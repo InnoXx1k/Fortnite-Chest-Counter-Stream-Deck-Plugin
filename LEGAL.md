@@ -8,6 +8,8 @@ Fortnite Chest Counter is an unofficial fan project, made by a player to help ot
 
 Fortnite is a registered trademark of Epic Games, Inc. All Fortnite names, items and related content are the property of Epic Games, Inc. and are used here only to describe what the plugin tracks.
 
+Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic. (Required by the [Epic Games Fan Content Policy](https://legal.epicgames.com/epicgames/fan-art-policy).)
+
 The plugin does not read, modify or interact with the Fortnite game, its files or its memory. You count chests yourself by pressing a key.
 
 ## Other trademarks

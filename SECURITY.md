@@ -12,4 +12,4 @@ Please do not open a public issue for security problems. Report them privately:
 I will reply as soon as I can and release a fix in the next update.
 
 ## Scope
-The plugin runs locally on Windows. All data stays on your computer, the local server listens on 127.0.0.1 only, and the optional Twitch connection talks directly to Twitch using your own login, which is stored locally.
+The plugin runs locally on Windows. All data stays on your computer, the local server listens on 127.0.0.1 only, the optional Twitch connection talks directly to Twitch using your own login, which is stored locally, and the optional friends' leaderboards store only a nickname and totals in Google Firebase.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The friends leaderboard links to the privacy policy. PRIVACY.md now has the GDPR details for the leaderboards (controller, legal basis, Google as processor, retention, your rights, complaints) and LEGAL.md has the disclaimer from Epic's Fan Content Policy.
+
 ## 1.6.1
 Everything the desktop app has that fits a Stream Deck plugin:
 - **Game tags**: Solo, Duo, Trio, Squad and your own. Every saved game carries the tag you picked; History shows it, filters by it and lets you change it. New **Game Tag** key: shows the tag, a tap picks the next one.

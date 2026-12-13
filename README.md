@@ -8,7 +8,7 @@ Project page: <https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Pl
 
 No Stream Deck? There is also a standalone Windows app: **[Fortnite Chest Counter desktop app](https://github.com/InnoXx1k/Fortnite-Chest-Counter-App)**.
 
-> Unofficial fan project. Not affiliated with, endorsed, sponsored or approved by Epic Games, Inc. See [LEGAL.md](LEGAL.md).
+> Unofficial fan project. Not affiliated with, endorsed, sponsored or approved by Epic Games, Inc. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic. See [LEGAL.md](LEGAL.md).
 
 **Requirements:** Windows 10 or later, Stream Deck software 7.1 or later. macOS is not supported.
 

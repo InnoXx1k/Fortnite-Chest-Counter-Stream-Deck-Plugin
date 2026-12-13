@@ -46,6 +46,7 @@ p{margin:0 0 12px;color:var(--mut)}
 .privacy{display:flex;gap:12px;margin-top:12px;font-size:12.5px;color:var(--mut)}
 .privacy svg{flex:none;margin-top:2px;color:var(--acc)}
 .privacy b{color:var(--txt);font-weight:600}
+.privacy a{color:var(--acc)}
 .msg{margin:12px 0 0;padding:10px 12px;border-radius:8px;font-size:12.5px;display:none}
 .msg.on{display:block}
 .msg.err{background:color-mix(in srgb,#f85149 12%,var(--card));border:1px solid color-mix(in srgb,#f85149 40%,var(--line))}
@@ -98,7 +99,7 @@ p{margin:0 0 12px;color:var(--mut)}
 <div class="card">
 <div class="lbl" id="t-nick"></div>
 <input class="inp" id="nick" maxlength="20" spellcheck="false">
-<div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg><span id="privacy"></span></div>
+<div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg><span><span id="privacy"></span> <a id="privLink" href="https://github.com/InnoXx1k/Fortnite-Chest-Counter-App/blob/main/PRIVACY.md#friends-leaderboards-optional" target="_blank" rel="noopener"></a></span></div>
 </div>
 <div class="grid2">
 <div class="card"><h3 id="t-newH"></h3><p class="sub" id="t-newP" style="margin:0"></p>
@@ -132,7 +133,7 @@ p{margin:0 0 12px;color:var(--mut)}
 var D={
 cs:{title:"Žebříček s kámoši",toStats:"← Statistiky",sh:"Porovnávej chestky s kámoši",sp:"Vytvoř skupinu a pošli kámošům kód, nebo se připoj kódem, který ti poslali. Funguje v aplikaci Chest Counter i ve Stream Deck pluginu, jen s lidmi, kteří znají kód.",
 nick:"Tvoje přezdívka (uvidí ji jen lidi ve skupině)",nickPh:"např. Alex",
-privacy:"<b>Co se sdílí:</b> přezdívka a součty: chestky celkem, dnes a tento týden, počet her, nejlepší hra a den, tokeny, poklady a level. Jednotlivé hry, poznámky, časy ani nic jiného z počítače neodchází. Dokud se nepřidáš do skupiny, nesdílí se nic. Bez e-mailu a hesla.",
+privacy:"<b>Co se sdílí:</b> přezdívka a součty: chestky celkem, dnes a tento týden, počet her, nejlepší hra a den, tokeny, poklady a level. Jednotlivé hry, poznámky, časy ani nic jiného z počítače neodchází. Dokud se nepřidáš do skupiny, nesdílí se nic. Bez e-mailu a hesla.",privLink:"Zásady ochrany soukromí",
 newH:"Nová skupina",newP:"Dostaneš kód, který pošleš kámošům.",gNamePh:"Název, třeba Squad",create:"Vytvořit",
 joinH:"Připojit se ke skupině",joinP:"Zadej kód od kámoše (8 znaků).",codePh:"ABCD-2345",join:"Připojit",back:"Zpět na žebříček",add:"+ Skupina",
 code:"Kód",copy:"Kopírovat",copied:"Zkopírováno",refresh:"Obnovit",members:function(n){return n===1?"1 člen":n>1&&n<5?n+" členové":n+" členů"},updated:"aktualizováno ",
@@ -148,7 +149,7 @@ err:{offline:"Nepodařilo se spojit se serverem (jsi online?). Zkusím to znovu.
 removed:"Vlastník skupiny tě z ní odebral.",needNick:"Nejdřív napiš přezdívku.",needGroup:"Napiš název skupiny.",max:"Můžeš být nejvýš v 5 skupinách."},
 en:{title:"Friends leaderboard",toStats:"← Stats",sh:"Compare chests with your friends",sp:"Create a group and send your friends the code, or join with a code they sent you. It works in the Chest Counter app and the Stream Deck plugin, only with people who know the code.",
 nick:"Your nickname (only people in your groups see it)",nickPh:"e.g. Alex",
-privacy:"<b>What is shared:</b> your nickname and totals: chests overall, today and this week, number of games, best game and day, tokens, treasures and level. Single games, notes, times or anything else never leave your computer. Nothing is shared until you join a group. No e-mail, no password.",
+privacy:"<b>What is shared:</b> your nickname and totals: chests overall, today and this week, number of games, best game and day, tokens, treasures and level. Single games, notes, times or anything else never leave your computer. Nothing is shared until you join a group. No e-mail, no password.",privLink:"Privacy policy",
 newH:"New group",newP:"You get a code to send to your friends.",gNamePh:"Name, e.g. Squad",create:"Create",
 joinH:"Join a group",joinP:"Enter the code from your friend (8 characters).",codePh:"ABCD-2345",join:"Join",back:"Back to the leaderboard",add:"+ Group",
 code:"Code",copy:"Copy",copied:"Copied",refresh:"Refresh",members:function(n){return n===1?"1 member":n+" members"},updated:"updated ",
@@ -176,7 +177,7 @@ function arm(btn,label,fn){
   btn.classList.add("armed");btn.textContent=T.sure;btn._t=setTimeout(function(){btn.classList.remove("armed");btn.textContent=label},4000)}
 
 function texts(){
-  [["toStats","toStats"],["t-title","title"],["t-sh","sh"],["t-sp","sp"],["t-nick","nick"],["t-newH","newH"],["t-newP","newP"],["t-joinH","joinH"],["t-joinP","joinP"],["create","create"],["join","join"],["back","back"],["t-code","code"],["copy","copy"],["refresh","refresh"],["t-nick2","nick2"],["nickSave","save"],["renameSave","save"],["t-rename","rename"],["shareNote","share"]].forEach(function(x){$(x[0]).textContent=T[x[1]]});
+  [["toStats","toStats"],["t-title","title"],["t-sh","sh"],["t-sp","sp"],["t-nick","nick"],["t-newH","newH"],["t-newP","newP"],["t-joinH","joinH"],["t-joinP","joinP"],["create","create"],["join","join"],["back","back"],["t-code","code"],["copy","copy"],["refresh","refresh"],["t-nick2","nick2"],["nickSave","save"],["renameSave","save"],["t-rename","rename"],["shareNote","share"],["privLink","privLink"]].forEach(function(x){$(x[0]).textContent=T[x[1]]});
   if(!$("leave").classList.contains("armed"))$("leave").textContent=T.leave;
   if(!$("off").classList.contains("armed"))$("off").textContent=T.off;
   $("nick").placeholder=T.nickPh;$("gName").placeholder=T.gNamePh;$("code").placeholder=T.codePh;
