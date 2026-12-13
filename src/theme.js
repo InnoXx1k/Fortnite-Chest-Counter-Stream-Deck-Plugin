@@ -60,7 +60,8 @@ export function statsCss(th) {
   return sc + `:root{--bg:${th.bg}!important;--card:${th.card}!important;--line:${th.line}!important;--txt:${th.txt}!important;--mut:${th.mut}!important;--gold:${th.acc}!important;--gold2:${th.acc2}!important}
 html{background:${th.bg}!important;${th.light ? "color-scheme:light;" : ""}}
 body{background:${bg}!important;background-attachment:fixed!important;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,Arial,sans-serif!important;-webkit-font-smoothing:antialiased}
-main{max-width:1180px!important;margin:0!important;padding:18px 28px 60px 218px!important}
+body{padding-left:190px!important}
+main{max-width:1180px!important;margin:0 auto!important;padding:18px 28px 60px!important}
 h1{font-size:18px!important;font-weight:600!important;letter-spacing:0!important;display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:34px}
 h1 span{color:inherit!important}.brandF{font-size:12px!important;font-weight:600!important;letter-spacing:.04em!important}
 .beta{background:transparent!important;color:${th.mut}!important;border:1px solid ${th.line};box-shadow:none!important;font-size:10.5px!important;letter-spacing:.08em!important;padding:1px 7px!important;border-radius:999px!important;vertical-align:middle!important}
@@ -77,7 +78,7 @@ ${Object.entries(ICONS).map(([k, d]) => `.tab[data-tab=${k}]{--ic:${icon(d)}}`).
 .tab:hover{background:${card2}!important;color:${th.txt}!important}
 .tab.on{background:${th.card}!important;color:${th.txt}!important}
 .tab.on::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:${th.acc}}
-@media(max-width:820px){.tabs{width:56px}.tab,.tab.wtab{font-size:0!important;justify-content:center;padding:0!important}main{padding-left:80px!important}}
+@media(max-width:820px){.tabs{width:56px}.tab,.tab.wtab{font-size:0!important;justify-content:center;padding:0!important}body{padding-left:56px!important}main{padding-left:24px!important}}
 .card,.a{border-radius:8px!important;border:1px solid ${th.line}!important;background:${th.card}!important;box-shadow:none!important}
 .a{opacity:.55}.a.on{opacity:1;border-color:color-mix(in srgb,var(--tc) 55%,${th.line})!important;animation:none!important}
 .a .ic{border-radius:8px!important}.a .tier{border-radius:999px!important}
