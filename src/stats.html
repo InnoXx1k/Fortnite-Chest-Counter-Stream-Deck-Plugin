@@ -853,7 +853,8 @@ $("stBakNow").onclick=function(){setting({cmd:"backupNow"}).then(function(ok){fl
 var stKey="";
 function renderSettings(s){
   var S=s.settings;
-  $("tb-settings").style.display=S?"":"none";$("tb-friends").style.display=s.friends?"":"none";
+  // plugin only (the app has these in its side panel)
+  $("tb-settings").style.display=S?"":"none";$("tb-friends").style.display=S&&s.friends?"":"none";
   if(!S)return;
   var now=S.tags.filter(function(t){return t.id===S.tag})[0];
   set($("stTagNow"),T.stTagNow.replace("{t}",now?now.name:""));
