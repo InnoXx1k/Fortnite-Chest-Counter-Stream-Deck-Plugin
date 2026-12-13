@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
-import { counterSvg } from "../src/image.js";
+import { counterSvg, tagSvg, timerSvg } from "../src/image.js";
 const root = "com.fonko.chestcounter.sdPlugin/imgs";
 mkdirSync(`${root}/plugin`, { recursive: true });
 mkdirSync(`${root}/actions/counter`, { recursive: true });
 mkdirSync(`${root}/actions/stats`, { recursive: true });
+mkdirSync(`${root}/actions/tag`, { recursive: true });
+mkdirSync(`${root}/actions/timer`, { recursive: true });
 
 function png(svg, out, size) {
   const tmp = `/tmp/_icon_${process.pid}.svg`;
@@ -15,6 +17,8 @@ const W = "#FFFFFF";
 // 24-unit monochrome chest (lid arch, body, band, lock)
 const chestMono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="${W}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 11V9a6 5 0 0 1 18 0v2z"/><rect x="3" y="11" width="18" height="9" rx="1.5"/><path d="M3 11h18"/></g><rect x="10.3" y="9.6" width="3.4" height="4.2" rx="0.8" fill="${W}"/></svg>`;
 const statsMono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="${W}"><rect x="3" y="13" width="4.5" height="8" rx="1"/><rect x="9.75" y="8" width="4.5" height="13" rx="1"/><rect x="16.5" y="11" width="4.5" height="10" rx="1"/></g><path d="M3 8l6-4 5 3 7-5" fill="none" stroke="${W}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const tagMono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3h8.5L21 12.5 12.5 21 3 11.5z" fill="none" stroke="${W}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1.6" fill="${W}"/></svg>`;
+const timerMono = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g fill="none" stroke="${W}" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9v4.5l3 2M9.5 2.5h5"/></g></svg>`;
 const statsKey = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
 <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2f4a"/><stop offset="1" stop-color="#14162a"/></linearGradient>
 <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#e0a21b"/></linearGradient></defs>
@@ -41,5 +45,9 @@ for (const [s, suf] of [[1, ""], [2, "@2x"]]) {
   png(statsMono, `${root}/actions/stats/icon${suf}.png`, 20 * s);
   png(counterSvg(0), `${root}/actions/counter/key${suf}.png`, 72 * s);
   png(statsKey, `${root}/actions/stats/key${suf}.png`, 72 * s);
+  png(tagMono, `${root}/actions/tag/icon${suf}.png`, 20 * s);
+  png(tagSvg("Solo", ""), `${root}/actions/tag/key${suf}.png`, 72 * s);
+  png(timerMono, `${root}/actions/timer/icon${suf}.png`, 20 * s);
+  png(timerSvg("0:00", "", false), `${root}/actions/timer/key${suf}.png`, 72 * s);
 }
 console.log("icons ok");

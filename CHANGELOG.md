@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0
+Everything the desktop app has that fits a Stream Deck plugin:
+- **Game tags**: Solo, Duo, Trio, Squad and your own. Every saved game carries the tag you picked; History shows it, filters by it and lets you change it. New **Game Tag** key: shows the tag, a tap picks the next one.
+- New **Game Timer** key: how long the current game runs and your chests per minute.
+- **New look** for the stats page (the app's Mica design, a menu on the left), plus Graphite, Black, Midnight blue and Light themes and seven accent colours.
+- **Own sounds**: replace any built-in sound with your own file.
+- **Day summary to Discord** in one click through your own webhook.
+- **Daily backups** to a folder (on by default, the newest 30 kept).
+- **Friends' leaderboard**: groups with a join code, shared with the desktop app's groups. Opt-in, only your nickname and totals are shared.
+- All of these are on the new **Settings** tab of the stats page. They are kept in `%APPDATA%\Fortnite Chest Counter Plugin`.
+
 ## 1.6.0
 - **Works together with the Fortnite Chest Counter desktop app.** When both run, the app keeps the data: the keys count straight into the app and show the app's numbers, the stats page and OBS overlay stay on the usual address (served by the app), and keyboard hotkeys are read only once (by the app), so nothing counts twice. When the app closes, the plugin takes over again with the same data. Chests counted with only the plugin running are handed to the app the next time it starts; if both sides changed, the app asks which data to keep and saves the other one as a backup.
 - Only 127.0.0.1 is used for this; nothing leaves the computer.

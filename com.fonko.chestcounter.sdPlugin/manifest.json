@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Fortnite Chest Counter",
-  "Version": "1.6.0.0",
+  "Version": "1.7.0.0",
   "Author": "Fonko",
   "UUID": "com.fonko.chestcounter",
   "Description": "Chest counter and treasure log for Stream Deck. Windows only. Unofficial fan project, not affiliated with Epic Games, Inc.",
@@ -66,6 +66,36 @@
       "States": [
         {
           "Image": "imgs/actions/stats/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Game Tag",
+      "UUID": "com.fonko.chestcounter.tag",
+      "Icon": "imgs/actions/tag/icon",
+      "Tooltip": "Shows the tag (Solo, Duo, Squad…) the next saved game gets. Press to pick the next tag. Edit the tags on the stats page under Settings.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/tag/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Game Timer",
+      "UUID": "com.fonko.chestcounter.timer",
+      "Icon": "imgs/actions/timer/icon",
+      "Tooltip": "How long the current game runs (from its first chest) and your chests per minute.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/timer/key",
           "ShowTitle": false
         }
       ]

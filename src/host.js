@@ -27,6 +27,14 @@ export const host = {
   discordReady: null,
   /** (pngBuffer, text) -> Promise<boolean> posts the day summary to Discord */
   discord: null,
+  /** -> CSS served with the stats page (the plugin's theme; the app lays its CSS over the page itself) */
+  statsCss: null,
+  /** -> the settings the stats page's Settings tab shows (plugin only; the app has its own panel) */
+  settings: null,
+  /** ({ cmd, ... }) -> Promise<boolean> changes one of those settings */
+  setting: null,
+  /** -> the friends' leaderboard: { payload(), command(p), watch(on) } (null = none) */
+  friends: null,
 };
 
 export function setHost(h) {
@@ -34,5 +42,5 @@ export function setHost(h) {
   if (h.load) host.load = h.load;
   if (h.save) host.save = h.save;
   if (h.role === "app" || h.role === "plugin") host.role = h.role;
-  for (const k of ["profiles", "moveGame", "customSounds", "soundFile", "discordReady", "discord", "onLink"]) if (typeof h[k] === "function") host[k] = h[k];
+  for (const k of ["profiles", "moveGame", "customSounds", "soundFile", "discordReady", "discord", "statsCss", "settings", "setting", "friends", "onLink"]) if (typeof h[k] === "function") host[k] = h[k];
 }

@@ -4,6 +4,7 @@ import { effectiveLang } from "./lang.js";
 import { host } from "./host.js";
 import statsHtml from "./stats.html";
 import overlayHtml from "./overlay.html";
+import friendsHtml from "./friends.html";
 import soundJs from "./sound-lib.txt";
 import sfxReward from "./sfx/reward.mp3";
 import sfxBonus from "./sfx/bonus.mp3";
@@ -27,6 +28,7 @@ export class StatsServer {
     this.store = store;
     this.port = 0;
     this.clients = new Set();
+    this.friendClients = new Set();
     this.server = http.createServer((req, res) => this._handle(req, res));
     store.onChange(() => this.broadcast());
   }
@@ -39,6 +41,9 @@ export class StatsServer {
     // desktop app extras (the Stream Deck plugin has none of these)
     try { s.profiles = host.profiles ? host.profiles() : null; } catch { s.profiles = null; }
     try { s.discord = host.discordReady ? !!host.discordReady() : null; } catch { s.discord = null; }
+    // plugin extras: its Settings tab and the friends' leaderboard
+    try { s.settings = host.settings ? host.settings() : null; } catch { s.settings = null; }
+    s.friends = !!(host.friends && host.friends());
     return s;
   }
 
@@ -54,10 +59,18 @@ export class StatsServer {
     for (const c of this.clients) c.write(msg);
   }
 
+  /** The friends' leaderboard changed: send it to every open leaderboard page. */
+  friendsBroadcast() {
+    const f = host.friends && host.friends();
+    if (!f || !this.friendClients.size) return;
+    const msg = `data: ${JSON.stringify(f.payload())}\n\n`;
+    for (const c of this.friendClients) c.write(msg);
+  }
+
   start() {
     if (!this._timers) {
       this._timers = true;
-      setInterval(() => this.clients.forEach((c) => c.write(": ping\n\n")), 20000).unref();
+      setInterval(() => [...this.clients, ...this.friendClients].forEach((c) => c.write(": ping\n\n")), 20000).unref();
       // a new day / week resets quests even when nothing is pressed
       setInterval(() => this.broadcast(), 60000).unref();
     }
@@ -82,8 +95,9 @@ export class StatsServer {
   }
 
   stop() {
-    for (const c of this.clients) c.end();
+    for (const c of [...this.clients, ...this.friendClients]) c.end();
     this.clients.clear();
+    this.friendClients.clear();
     return new Promise((resolve) => {
       if (!this.server.listening) return resolve();
       this.server.close(() => resolve());
@@ -152,7 +166,9 @@ export class StatsServer {
     const url = (req.url || "/").split("?")[0];
     if (req.method === "GET" && (url === "/" || url === "/index.html")) {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-      res.end(statsHtml);
+      let css = "";
+      try { css = host.statsCss ? host.statsCss() || "" : ""; } catch {}
+      res.end(css ? statsHtml.replace("</head>", `<style id="theme">${css}</style>\n</head>`) : statsHtml);
     } else if (req.method === "GET" && url === "/sound.js") {
       res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
       let custom = {};
@@ -177,6 +193,22 @@ export class StatsServer {
     } else if (req.method === "GET" && url === "/overlay") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
       res.end(overlayHtml);
+    } else if (req.method === "GET" && url === "/friends") {
+      if (!(host.friends && host.friends())) { res.writeHead(404).end("not found"); return; }
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+      res.end(friendsHtml);
+    } else if (req.method === "GET" && url === "/api/friends/events") {
+      const f = host.friends && host.friends();
+      if (!f) { res.writeHead(404).end("not found"); return; }
+      res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
+      res.write(`retry: 2000\ndata: ${JSON.stringify(f.payload())}\n\n`);
+      this.friendClients.add(res);
+      // the leaderboard is only loaded while a page shows it
+      if (this.friendClients.size === 1) f.watch(true);
+      req.on("close", () => {
+        this.friendClients.delete(res);
+        if (!this.friendClients.size) f.watch(false);
+      });
     } else if (req.method === "GET" && url === "/api/export") {
       this._export(req, res);
     } else if (req.method === "GET" && url === "/api/wrapped") {
@@ -226,7 +258,7 @@ export class StatsServer {
       res.write(`retry: 2000\ndata: ${JSON.stringify(this.payload())}\n\n`);
       this.clients.add(res);
       req.on("close", () => this.clients.delete(res));
-    } else if (req.method === "POST" && (url === "/api/add" || url === "/api/treasure" || url === "/api/game" || url === "/api/import" || url === "/api/twitch" || url === "/api/lang" || url === "/api/seasons" || url === "/api/discord")) {
+    } else if (req.method === "POST" && (url === "/api/add" || url === "/api/treasure" || url === "/api/game" || url === "/api/import" || url === "/api/twitch" || url === "/api/lang" || url === "/api/seasons" || url === "/api/discord" || url === "/api/settings" || url === "/api/friends")) {
       const origin = req.headers.origin;
       if (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) {
         res.writeHead(403).end("forbidden");
@@ -235,7 +267,7 @@ export class StatsServer {
       let body = "";
       req.on("data", (d) => {
         body += d;
-        if (body.length > (url === "/api/import" || url === "/api/discord" ? 8000000 : url === "/api/seasons" ? 10000 : 1000)) req.destroy();
+        if (body.length > (url === "/api/import" || url === "/api/discord" || url === "/api/settings" ? 8000000 : url === "/api/seasons" ? 10000 : 1000)) req.destroy();
       });
       req.on("end", () => {
         let p = {};
@@ -248,6 +280,18 @@ export class StatsServer {
           if (!m || !host.discord) { res.writeHead(400).end(); return; }
           Promise.resolve(host.discord(Buffer.from(m[1], "base64"), String(p.text || "").slice(0, 300)))
             .then((r) => res.writeHead(r ? 204 : 502).end(), () => res.writeHead(502).end());
+          return;
+        }
+        if (url === "/api/settings") {
+          if (!host.setting) { res.writeHead(400).end(); return; }
+          Promise.resolve(host.setting(p)).then((r) => res.writeHead(r ? 204 : 400).end(), (e) => { host.log.warn("setting", e); res.writeHead(400).end(); });
+          return;
+        }
+        if (url === "/api/friends") {
+          const f = host.friends && host.friends();
+          if (!f) { res.writeHead(400).end(); return; }
+          f.command(p);
+          res.writeHead(204).end();
           return;
         }
         if (url === "/api/game" && p.cmd === "move") {

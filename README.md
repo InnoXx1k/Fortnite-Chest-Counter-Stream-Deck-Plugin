@@ -18,6 +18,8 @@ No Stream Deck? There is also a standalone Windows app: **[Fortnite Chest Counte
 - [Keyboard hotkeys](#keyboard-hotkeys)
 - [Stats page](#stats-page)
 - [OBS overlay](#obs-overlay)
+- [Settings: tags, look, sounds, Discord, backups](#settings-tags-look-sounds-discord-backups)
+- [Friends' leaderboard (optional)](#friends-leaderboard-optional)
 - [Twitch (optional)](#twitch-optional)
 - [Language (CZ / EN)](#language-cz--en)
 - [Backup and restore](#backup-and-restore)
@@ -59,6 +61,13 @@ All your data stays on your computer. See [PRIVACY.md](PRIVACY.md).
 ### Chest Stats
 - **Tap** opens the stats page in your browser.
 
+### Game Tag
+- Shows the tag the next saved game gets (Solo, Duo, Trio, Squad or your own).
+- **Tap** picks the next tag. Edit the tags on the stats page under **Settings**.
+
+### Game Timer
+- Shows how long the current game runs (from its first chest) and your chests per minute.
+
 ## Keyboard hotkeys
 
 You can count chests without touching the Stream Deck, for example while playing.
@@ -85,10 +94,28 @@ The page only runs while Stream Deck is running. Tabs:
 | Treasures | Every treasure, its odds, your drops, and progress per category |
 | Quests | Daily and weekly goals |
 | Achievements | Unlocked and locked achievements |
-| History | All games (edit or delete them), Twitch, backups |
+| History | All games (edit, tag or delete them, notes), best hour, season comparison, Twitch, backups |
 | Wrapped | Shareable summary cards for a month, a year or a custom range |
+| Leaderboard | Opens the friends' leaderboard |
+| Settings | Tags, page look, your own sounds, Discord webhook, daily backups |
 
 Personal records (best game, day, week, most treasures in a game, fastest pace) are celebrated on the keys, on the page, in the overlay and in Twitch chat. Use the **Sounds** switch and volume slider in the header. **Preview mode** fills the page with demo data so you can try things without touching your real data.
+
+## Settings: tags, look, sounds, Discord, backups
+
+On the stats page's **Settings** tab:
+
+- **Game tags**: Solo, Duo, Trio and Squad out of the box, plus your own (up to 12). Every saved game carries the tag you had picked; History shows it and lets you filter by it. Switch tags here or with the **Game Tag** key.
+- **Page look**: the Mica design (the default) and Graphite, Black (OLED), Midnight blue and Light themes, with seven accent colours.
+- **Own sounds**: replace any built-in sound with your own mp3, wav, ogg or m4a file (up to 5 MB). It plays on the stats page and in the OBS overlay.
+- **Discord**: paste your own Discord webhook to send the day summary picture with one click (Overview → Day summary → To Discord).
+- **Daily backups**: on by default. Once a day the plugin saves a backup to `Documents\Fortnite Chest Counter\Backups` (or a folder you type in); the newest 30 are kept.
+
+These settings are kept in `%APPDATA%\Fortnite Chest Counter Plugin`, so plugin updates don't touch them. While the desktop app runs too, its own settings are used.
+
+## Friends' leaderboard (optional)
+
+Compare chests with your friends: create a group on the **Leaderboard** tab and send your friends its 8-character code, or join with a code you got. The leaderboard shows today, this week, total, best game, best day, tokens and level. Groups work across the plugin and the [desktop app](https://github.com/InnoXx1k/Fortnite-Chest-Counter-App). It is off until you join a group, and then only your nickname and totals are shared. Details in [PRIVACY.md](PRIVACY.md).
 
 ## OBS overlay
 
@@ -162,6 +189,7 @@ The plugin is in English, with Czech as an option. By default it follows your Wi
 In the **History** tab:
 
 - **Backup (JSON)** saves everything: games, chests, treasures, records and settings.
+- **Excel** saves games, days and treasures on three sheets.
 - **Games (CSV)** and **Treasures (CSV)** export tables for Excel or Google Sheets.
 - **Restore backup** loads a JSON backup. Your hotkeys stay as they are.
 

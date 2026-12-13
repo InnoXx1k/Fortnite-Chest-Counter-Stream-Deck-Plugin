@@ -2,10 +2,15 @@ import { WebSocketServer } from "ws";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
 import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const PLUGIN = "com.fonko.chestcounter.sdPlugin";
 const A_COUNTER = "com.fonko.chestcounter.counter";
 const A_STATS = "com.fonko.chestcounter.stats";
+// the plugin's own settings (plugin.json, own sounds) go to a throwaway folder
+const PDIR = fs.mkdtempSync(path.join(os.tmpdir(), "cc-plugin-"));
 const wss = new WebSocketServer({ port: 0 });
 const port = wss.address().port;
 const log = [];
@@ -53,7 +58,7 @@ const info = {
 };
 
 wss.on("connection", (s) => { sock = s; s.on("message", (d) => onMsg(JSON.parse(d.toString()))); });
-const child = spawn(process.execPath, ["bin/plugin.js", "-port", String(port), "-pluginUUID", "PLUGINUUID", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: PLUGIN, env: { ...process.env, CHEST_HOLD_MS: "400" }, stdio: ["ignore", "pipe", "pipe"] });
+const child = spawn(process.execPath, ["bin/plugin.js", "-port", String(port), "-pluginUUID", "PLUGINUUID", "-registerEvent", "registerPlugin", "-info", JSON.stringify(info)], { cwd: PLUGIN, env: { ...process.env, CHEST_HOLD_MS: "400", CHESTCOUNTER_PLUGIN_DIR: PDIR, CHESTCOUNTER_BACKUP_MS: "300", HOME: PDIR, USERPROFILE: PDIR }, stdio: ["ignore", "pipe", "pipe"] });
 let out = "";
 child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
 
@@ -349,6 +354,55 @@ try {
   for (let i = sq.total; i < next; i++) await addOne();
   sq = JSON.parse((await req("GET", "/api/state")).body);
   assert.equal(msCount(), ms1 + 1, "milestone fires again after the game was deleted"); ok("deleting a game rolls milestones back");
+
+  // ---- 1.7: Settings tab, tag key, game timer key, own sounds, backups ----
+  const S = (p) => req("POST", "/api/settings", { headers: { "content-type": "application/json" }, body: JSON.stringify(p) });
+  const st7 = () => req("GET", "/api/state").then((x) => JSON.parse(x.body));
+  let s7 = await st7();
+  assert.equal(s7.settings.tag, "main"); assert.deepEqual(s7.settings.tags.map((t) => t.name), ["Solo", "Duo", "Trio", "Squad"]);
+  assert.equal(s7.profiles.active, "main"); assert.equal(s7.friends, true); assert.equal(s7.discord, false);
+  const page = (await req("GET", "/")).body;
+  assert.ok(page.includes('<style id="theme">') && page.includes("--gold:#f5c542"), "Mica theme served with the page"); ok("settings in /api/state, theme CSS in the page");
+  assert.equal((await S({ cmd: "accent", accent: "blue" })).status, 204);
+  assert.ok((await req("GET", "/")).body.includes("--gold:#38bdf8")); assert.equal((await S({ cmd: "theme", theme: "nope" })).status, 400); ok("accent changes the page CSS, unknown theme refused");
+  const A_TAG = "com.fonko.chestcounter.tag", A_TIMER = "com.fonko.chestcounter.timer";
+  appear("CTXG", A_TAG);
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXG", 3000, "tag key image");
+  assert.ok(dec(m.payload.image).includes(">Solo</text>"), dec(m.payload.image)); ok("tag key shows Solo");
+  send({ event: "keyDown", action: A_TAG, context: "CTXG", device: "DEV1", payload: kp });
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXG" && dec(m.payload.image).includes(">Duo</text>"), 3000, "tag Duo");
+  s7 = await st7(); assert.equal(s7.settings.tag, "duo"); assert.equal(s7.profiles.active, "duo"); ok("tag key press -> Duo");
+  assert.equal((await S({ cmd: "tagAdd", name: "  Ranked  " })).status, 204);
+  s7 = await st7(); const rk = s7.settings.tags.at(-1); assert.equal(rk.name, "Ranked");
+  assert.equal((await S({ cmd: "tag", id: rk.id })).status, 204);
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXG" && dec(m.payload.image).includes(">Ranked</text>"), 3000, "tag Ranked");
+  await addOne(); await req("POST", "/api/game", { headers: { "content-type": "application/json" }, body: '{"cmd":"end"}' });
+  s7 = await st7(); assert.equal(s7.games.at(-1).tag, rk.id); ok("own tag from the Settings tab, saved game carries it");
+  assert.equal((await S({ cmd: "tagDel", id: "main" })).status, 400);
+  assert.equal((await S({ cmd: "tagDel", id: rk.id })).status, 204);
+  s7 = await st7(); assert.equal(s7.settings.tag, "main"); assert.ok(!s7.settings.tags.some((t) => t.id === rk.id)); ok("deleting the tag in use -> back to Solo, Solo can't be deleted");
+  appear("CTXM", A_TIMER);
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXM", 3000, "timer image");
+  assert.ok(dec(m.payload.image).includes(">0:00</text>")); 
+  await addOne();
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXM" && />0:0[1-9]</.test(dec(m.payload.image)), 4000, "timer ticking");
+  ok("game timer key ticks once the game has a chest");
+  assert.equal((await S({ cmd: "discord", url: "https://example.com/x" })).status, 400);
+  assert.equal((await S({ cmd: "discord", url: "https://discord.com/api/webhooks/123/abc_DEF" })).status, 204);
+  assert.equal((await st7()).discord, true);
+  assert.equal((await S({ cmd: "discord", url: "" })).status, 204); assert.equal((await st7()).discord, false); ok("Discord webhook checked, saved and removed");
+  assert.equal((await S({ cmd: "sound", id: "tick", ext: "exe", data: "AAAA" })).status, 400);
+  assert.equal((await S({ cmd: "sound", id: "tick", ext: "mp3", data: Buffer.from("ID3fake").toString("base64") })).status, 204);
+  const snd = await req("GET", "/sounds/tick"); assert.equal(snd.status, 200); assert.equal(snd.body, "ID3fake");
+  assert.ok((await req("GET", "/sound.js")).body.includes('"tick":'));
+  assert.equal((await S({ cmd: "soundReset", id: "tick" })).status, 204); assert.equal((await req("GET", "/sounds/tick")).status, 404); ok("own sound: upload, served, reset");
+  const BDIR = path.join(PDIR, "backups");
+  assert.equal((await S({ cmd: "backupDir", dir: "relative/dir" })).status, 400);
+  assert.equal((await S({ cmd: "backupDir", dir: BDIR })).status, 204);
+  const bf = fs.readdirSync(BDIR); assert.equal(bf.length, 1); assert.ok(JSON.parse(fs.readFileSync(path.join(BDIR, bf[0]), "utf8")).data.total > 0);
+  assert.ok((await st7()).settings.backupLast); ok("backup folder: relative path refused, backup written");
+  const cfg = JSON.parse(fs.readFileSync(path.join(PDIR, "plugin.json"), "utf8")); assert.equal(cfg.accent, "blue"); assert.equal(cfg.backupDir, BDIR); ok("plugin.json keeps the settings");
+  assert.equal((await req("GET", "/friends")).status, 200); assert.ok((await req("GET", "/friends")).body.includes("/api/friends/events")); ok("friends page served");
 
   send({ event: "sendToPlugin", action: A_COUNTER, context: "CTX1", payload: { cmd: "reset" } });
   await waitFor((m) => m.event === "setImage" && dec(m.payload.image).includes(">0</text>"), 3000, "reset image");

@@ -1,6 +1,8 @@
 import streamDeck, { SingletonAction } from "@elgato/streamdeck";
 import { setHost } from "./host.js";
 import { Deck } from "./deck.js";
+import { Extras } from "./extras.js";
+import { svgDataUrl, tagSvg, timerSvg } from "./image.js";
 
 // Stream Deck side of the plugin: the shared logic lives in deck.js, this file only connects it
 // to real Stream Deck keys, their settings and the property inspector.
@@ -8,6 +10,8 @@ import { Deck } from "./deck.js";
 const UUID_COUNTER = "com.fonko.chestcounter.counter";
 const UUID_STATS = "com.fonko.chestcounter.stats";
 const UUID_TREASURE = "com.fonko.chestcounter.treasure";
+const UUID_TAG = "com.fonko.chestcounter.tag";
+const UUID_TIMER = "com.fonko.chestcounter.timer";
 
 // the shared code keeps its data in Stream Deck's global settings and logs to the plugin log
 setHost({
@@ -25,6 +29,82 @@ const deck = new Deck({
   openUrl: (url) => streamDeck.system.openUrl(url),
   onState: (state) => streamDeck.ui.sendToPropertyInspector({ type: "state", ...state }).catch(() => {}),
 });
+
+// tags, looks, own sounds, Discord, backups and friends: the stats page's Settings tab (extras.js)
+const extras = new Extras(deck, () => paintTags());
+setHost(extras.hooks());
+
+// ---- tag key: shows the tag the next saved game gets, a press picks the next one ----
+
+const tagImg = new Map(); // action id -> what it shows
+async function paintTag(action) {
+  const img = svgDataUrl(tagSvg(extras.tagName, deck.isCs() ? "další ▸" : "next ▸"));
+  if (tagImg.get(action.id) === img) return;
+  tagImg.set(action.id, img);
+  await action.setImage(img);
+}
+async function paintTags() {
+  for (const a of tagAction.actions) if (a.isKey()) await paintTag(a).catch(() => {});
+}
+deck.store.onChange((info) => { if (info.lang) paintTags(); });
+
+class TagAction extends SingletonAction {
+  manifestId = UUID_TAG;
+
+  async onWillAppear(ev) {
+    tagImg.delete(ev.action.id);
+    if (ev.action.isKey()) await paintTag(ev.action);
+  }
+
+  async onWillDisappear(ev) {
+    tagImg.delete(ev.action.id);
+  }
+
+  async onKeyDown(ev) {
+    // while the desktop app keeps the data, its own tag is used: pick it in the app
+    if (deck.sync) await ev.action.showAlert();
+    else extras.nextTag();
+  }
+}
+
+// ---- game timer key: how long the current game runs, and chests per minute ----
+
+function clock(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+const timerImg = new Map();
+let timerTick = null;
+async function paintTimers() {
+  const st = deck.store, cs = deck.isCs();
+  const running = st.gameStart > 0;
+  const pace = st.pace().now;
+  const sub = !running ? (cs ? "žádná hra" : "no game") : pace == null ? "– / min" : pace.toFixed(1).replace(".", cs ? "," : ".") + " / min";
+  const img = svgDataUrl(timerSvg(running ? clock(Date.now() - st.gameStart) : "0:00", sub, running));
+  for (const a of timerAction.actions) {
+    if (!a.isKey() || timerImg.get(a.id) === img) continue;
+    timerImg.set(a.id, img);
+    await a.setImage(img).catch(() => {});
+  }
+}
+
+class TimerAction extends SingletonAction {
+  manifestId = UUID_TIMER;
+
+  async onWillAppear(ev) {
+    timerImg.delete(ev.action.id);
+    if (!timerTick) timerTick = setInterval(() => paintTimers(), 1000);
+    await paintTimers();
+  }
+
+  async onWillDisappear(ev) {
+    timerImg.delete(ev.action.id);
+    if (![...timerAction.actions].some((a) => a.id !== ev.action.id)) {
+      clearInterval(timerTick);
+      timerTick = null;
+    }
+  }
+}
 
 class CounterAction extends SingletonAction {
   manifestId = UUID_COUNTER;
@@ -100,16 +180,23 @@ class StatsAction extends SingletonAction {
 
 const counterAction = new CounterAction();
 const treasureAction = new TreasureAction();
+const tagAction = new TagAction();
+const timerAction = new TimerAction();
 streamDeck.actions.registerAction(counterAction);
 streamDeck.actions.registerAction(treasureAction);
 streamDeck.actions.registerAction(new StatsAction());
+streamDeck.actions.registerAction(tagAction);
+streamDeck.actions.registerAction(timerAction);
 
 async function main() {
   await streamDeck.connect();
   await deck.start();
 }
 
-process.on("exit", () => deck.stop());
+process.on("exit", () => {
+  extras.stop();
+  deck.stop();
+});
 process.on("SIGTERM", () => process.exit(0));
 process.on("SIGINT", () => process.exit(0));
 
