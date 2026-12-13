@@ -2,7 +2,7 @@
 
 ![Fortnite Chest Counter for Stream Deck](docs/images/00-thumbnail.jpg)
 
-Count every chest you open with one tap on your Stream Deck, log rare treasure drops, and see your stats on a local dashboard, an OBS overlay and (optionally) in your Twitch chat.
+Count every chest you open with one tap on your Stream Deck, log rare treasure drops, and see your stats on a local dashboard, an OBS overlay, a friends' leaderboard and (optionally) in your Twitch chat.
 
 Project page: <https://github.com/InnoXx1k/Fortnite-Chest-Counter-Stream-Deck-Plugin> · Author: [InnoXx1k](https://github.com/InnoXx1k)
 
@@ -33,8 +33,9 @@ No Stream Deck? There is also a standalone Windows app: **[Fortnite Chest Counte
 |---|---|
 | ![Keys](docs/images/01-keys.jpg) | ![Stats page](docs/images/02-dashboard.jpg) |
 | ![Records and milestones](docs/images/03-records.jpg) | ![Treasures](docs/images/04-treasures.jpg) |
-| ![Wrapped](docs/images/05-wrapped.jpg) | ![OBS overlay](docs/images/06-overlay.jpg) |
-| ![Twitch chat](docs/images/07-twitch.jpg) | |
+| ![Friends' leaderboard](docs/images/05-leaderboard.jpg) | ![History with game tags](docs/images/06-history.jpg) |
+| ![Settings](docs/images/07-settings.jpg) | ![Wrapped](docs/images/08-wrapped.jpg) |
+| ![OBS overlay and Twitch](docs/images/09-stream.jpg) | |
 
 ## Install
 
