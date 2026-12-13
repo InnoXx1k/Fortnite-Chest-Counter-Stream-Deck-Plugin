@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.3
+- The stats page sits in the middle of the window next to the left menu, instead of hugging the left edge on wide screens.
+
 ## 1.6.2
 - Fix: with the desktop app running, the stats page (Stats key or browser) is now in the app's look too. Before, it showed the old design because the app served the page and only styled its own window.
 - Fix: the Leaderboard and Settings menu items no longer show on pages where they don't work.
