@@ -1,6 +1,7 @@
 /* Chest Counter sounds, shared by the dashboard and the OBS overlay. Web Audio only, no files.
    CCSound.play(id) plays one effect at the set volume; every effect is levelled to about the same loudness.
-   ids: tick, minus, drop, rare, fanfare, vehicle, gold, token */
+   ids: tick, minus, drop, rare, fanfare, vehicle, gold, token
+   drop = small treasures (gizmo, jam track, loading screen), rare = pickaxe / back bling, vehicle, gold, token */
 var CCSound=(function(){
   var actx=null,useC=null,cur=null,vol=.5;
   function ac(){if(!actx){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C()}if(actx.state==="suspended")actx.resume();return actx}
@@ -137,8 +138,16 @@ var BIG=(function(getC){
 
   // loudness levelling: measured loudest moment of each effect, scaled to the same target (see tools/level-sounds.mjs)
   var LEVEL=/*LEVEL*/{"tick":4.182,"minus":6,"drop":1.905,"rare":1.341,"fanfare":1,"vehicle":0.245,"gold":0.462,"token":0.292}/*END*/;
-  function play(k,opt){opt=opt||{};var c=opt.ctx||ac();if(!c)return;var fn=BIG[k]||SND[k];if(!fn)return;
+  // the user's own files (desktop app): { id: version }, served at /sounds/<id>
+  var CUSTOM={},cache={};
+  function custom(map){CUSTOM=map||{};cache={}}
+  function playFile(k,v){try{var a=cache[k];if(!a){a=cache[k]=new Audio("/sounds/"+k+"?v="+encodeURIComponent(CUSTOM[k]))}a=a.cloneNode();a.volume=Math.max(0,Math.min(1,v));a.play().catch(function(){})}catch(e){}}
+  // treasure drops use recorded sounds (Pixabay, free licence) served at /sfx/: big treasures, small ones, token
+  var FILES={rare:"reward",vehicle:"reward",gold:"reward",drop:"bonus",token:"token"},FILEVOL=.8,fcache={};
+  function playSfx(k,v){try{var a=fcache[k];if(!a){a=fcache[k]=new Audio("/sfx/"+FILES[k]+".mp3");a.preload="auto"}a=a.cloneNode();a.volume=Math.max(0,Math.min(1,v*FILEVOL));a.play().catch(function(){})}catch(e){}}
+  function play(k,opt){opt=opt||{};if(CUSTOM[k]&&!opt.ctx&&!opt.builtin){playFile(k,opt.vol!=null?opt.vol:vol);return}
+    if(FILES[k]&&!opt.ctx){playSfx(k,opt.vol!=null?opt.vol:vol);return}var c=opt.ctx||ac();if(!c)return;var fn=BIG[k]||SND[k];if(!fn)return;
     var g=c.createGain();g.gain.value=(opt.vol!=null?opt.vol:vol)*(opt.raw?1:(LEVEL[k]||1));g.connect(c.destination);
     useC=c;cur=g;try{fn()}finally{cur=null;useC=null}}
-  return {play:play,unlock:ac,setVolume:function(v){vol=Math.max(0,Math.min(1,v))},getVolume:function(){return vol},ids:["tick","minus","drop","rare","fanfare","vehicle","gold","token"]};
+  return {play:play,custom:custom,unlock:ac,setVolume:function(v){vol=Math.max(0,Math.min(1,v))},getVolume:function(){return vol},ids:["tick","minus","drop","rare","fanfare","vehicle","gold","token"]};
 })();

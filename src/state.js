@@ -1,4 +1,4 @@
-import { streamDeck } from "@elgato/streamdeck";
+import { host } from "./host.js";
 import { dayKey } from "./time.js";
 import { records, weekKey, weekTotals, lootPerGame, gamePace, RECORD_MIN, PACE_MIN_GAMES } from "./records.js";
 import { TREASURES, earnedRewards, questView, achView, levelFor, treasureView } from "./rewards.js";
@@ -15,6 +15,33 @@ export function isMilestone(n) {
 }
 
 const ODDS_KEYS = [...TREASURES.map((c) => c.id), "any"];
+const NOTE_MAX = 60;
+const MAX_SEASONS = 40;
+
+/** A short note on a game ("duo with Pepa", "new season"): one line, at most 60 characters. */
+export function cleanNote(v) {
+  return String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NOTE_MAX);
+}
+
+/** A game's tag (desktop app: solo / duo / trio / squad / own): a short id, or "" for none. */
+export function cleanTag(v) {
+  const t = String(v ?? "");
+  return /^[a-z0-9]{1,12}$/.test(t) ? t : "";
+}
+
+/** The user's own seasons for the comparison chart: [{ name, start: "YYYY-MM-DD" }], sorted by start. */
+export function cleanSeasons(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const x of v) {
+    const name = cleanNote(x?.name).slice(0, 40);
+    const start = String(x?.start || "");
+    if (!name || !/^\d{4}-\d{2}-\d{2}$/.test(start) || Number.isNaN(Date.parse(start))) continue;
+    if (out.some((o) => o.start === start)) continue;
+    out.push({ name, start });
+  }
+  return out.sort((a, b) => a.start.localeCompare(b.start)).slice(-MAX_SEASONS);
+}
 
 function cleanHotkey(h) {
   if (!h || typeof h !== "object") return null;
@@ -56,6 +83,9 @@ export class Store {
     this.session = 0;
     this.game = 0;
     this.gameStart = 0;
+    this.gameTag = ""; // tag the next saved game gets (set by the desktop app, not saved in the data)
+    this.gameNote = ""; // note for the game being played, moves to the game when it is saved
+    this.seasons = []; // the user's own seasons (the built-in ones live on the stats page)
     this.games = [];
     // rare drops the user logged: { t, id, chest, game } (chest = total at that moment;
     // game = time id of the saved game, -1 = the game being played now, absent = no game)
@@ -83,10 +113,10 @@ export class Store {
 
   async load() {
     try {
-      const s = (await streamDeck.settings.getGlobalSettings()) || {};
+      const s = (await host.load()) || {};
       this._apply(s, true);
     } catch (e) {
-      streamDeck.logger.error("load failed", e);
+      host.log.error("load failed", e);
     }
     this._loaded = true;
     this._sync();
@@ -98,6 +128,7 @@ export class Store {
       total: this.total,
       game: this.game,
       gameStart: this.gameStart,
+      gameNote: this.gameNote,
       games: this.games,
       days: this.days,
       hotkeys: this.hotkeys,
@@ -106,6 +137,9 @@ export class Store {
       seen: this.seen,
       twitch: this.twitch,
       lang: this.lang,
+      seasons: this.seasons,
+      rev: this.rev || 0,
+      syncBase: this.syncBase || 0,
     };
   }
 
@@ -117,7 +151,7 @@ export class Store {
       this._apply(d, false);
       this._forgetMilestones();
     } catch (e) {
-      streamDeck.logger.error("import failed", e);
+      host.log.error("import failed", e);
       return false;
     }
     this._changed({ imported: true });
@@ -139,12 +173,21 @@ export class Store {
       if (withHotkeys) this.lang = s.lang === "cs" || s.lang === "en" ? s.lang : "";
       this.game = Math.max(0, Math.min(MAX, Math.floor(Number(s.game) || 0)));
       this.gameStart = this.game > 0 && Number(s.gameStart) > 0 ? Number(s.gameStart) : 0;
+      this.gameNote = cleanNote(s.gameNote);
+      this.seasons = cleanSeasons(s.seasons);
+      // sync.js: when the data last changed, and which desktop-app data the plugin's copy came from
+      this.rev = Number(s.rev) > 0 ? Number(s.rev) : 0;
+      this.syncBase = Number(s.syncBase) > 0 ? Number(s.syncBase) : 0;
       this.games = Array.isArray(s.games)
         ? s.games
             .map((g) => {
               const x = { t: Number(g?.t) || 0, n: Math.floor(Number(g?.n) || 0) };
               const d = Math.floor(Number(g?.d) || 0); // how long the game took, ms (0 = unknown)
               if (d > 0 && d < 86400000) x.d = d;
+              const note = cleanNote(g?.note);
+              if (note) x.note = note;
+              const tag = cleanTag(g?.tag);
+              if (tag) x.tag = tag;
               return x;
             })
             .filter((g) => g.t > 0 && g.n > 0)
@@ -219,6 +262,7 @@ export class Store {
    * the chest number is where that game ended. Returns false for an unknown id or game.
    */
   logTreasure(id, game) {
+    if (this.remote) { this.remote.post("/api/treasure", { cmd: "log", id, game }); return true; }
     const cat = TREASURES.find((c) => c.id === id);
     if (!cat) return false;
     // e.g. only 5 gold outfits and 1 token exist; gizmos have no limit
@@ -255,6 +299,7 @@ export class Store {
 
   /** Removes the newest logged drop of that category, optionally only from one saved game. */
   undoTreasure(id, game) {
+    if (this.remote) { this.remote.post("/api/treasure", { cmd: "undo", id, game }); return true; }
     for (let i = this.treasures.length - 1; i >= 0; i--) {
       if (this.treasures[i].id === id && (game == null || this.treasures[i].game === Number(game))) {
         this.treasures.splice(i, 1);
@@ -328,6 +373,8 @@ export class Store {
       achDone: this.achDone,
       achievements: achView(this),
       gameStart: this.gameStart,
+      gameNote: this.gameNote,
+      seasons: this.seasons,
       pace: this.pace(),
       quests: questView(this),
       rewards: this._earned.slice(-50),
@@ -336,7 +383,23 @@ export class Store {
     };
   }
 
+  /**
+   * Sync: while a remote is set (Stream Deck plugin with the desktop app running), counting goes to
+   * the app and applyRemote() shows the app's data here. Nothing is saved locally meanwhile.
+   */
+  setRemote(r) {
+    this.remote = r || null;
+    clearTimeout(this._timer);
+  }
+
+  applyRemote(d) {
+    if (!d || typeof d !== "object") return;
+    this._apply(d, false); // own hotkeys, Twitch and language stay
+    this._changed({ remote: true });
+  }
+
   add(delta) {
+    if (this.remote) { this.remote.post("/api/add", { delta }); return; }
     // a game can't go below 0, so -1 with an empty game does nothing
     const nextGame = Math.max(0, Math.min(MAX, this.game + delta));
     const real = nextGame - this.game;
@@ -394,10 +457,14 @@ export class Store {
   /** Saves the current game as a separate record and starts a new one. Returns false if the game was empty. */
   endGame() {
     if (this.game <= 0) return false;
+    if (this.remote) { this.remote.post("/api/game", { cmd: "end" }); return true; }
     // the time is the game's id, so keep it unique
     const t = Math.max(Date.now(), (this.games.at(-1)?.t || 0) + 1);
     const g = { t, n: this.game };
     if (this.gameStart > 0 && t - this.gameStart < 86400000) g.d = t - this.gameStart;
+    if (this.gameNote) g.note = this.gameNote;
+    if (this.gameTag) g.tag = this.gameTag;
+    this.gameNote = "";
     this.games.push(g);
     this.gameStart = 0;
     // drops logged while playing belong to this game now
@@ -462,6 +529,83 @@ export class Store {
     return bad.size;
   }
 
+  /** Sets the note of a saved game (t) or of the game being played (t = -1). Empty removes it. */
+  setGameNote(t, note) {
+    const v = cleanNote(note);
+    if (Number(t) === -1) {
+      if (v === this.gameNote) return true;
+      this.gameNote = v;
+    } else {
+      const g = this.games.find((x) => x.t === Number(t));
+      if (!g) return false;
+      if (v) g.note = v;
+      else delete g.note;
+    }
+    this._changed({ note: true });
+    return true;
+  }
+
+  /** Sets the tag of a saved game (solo / duo / …). Empty removes it. */
+  setGameTag(t, tag) {
+    const g = this.games.find((x) => x.t === Number(t));
+    if (!g) return false;
+    const v = cleanTag(tag);
+    if ((g.tag || "") === v) return true;
+    if (v) g.tag = v;
+    else delete g.tag;
+    this._changed({ note: true });
+    return true;
+  }
+
+  /** Replaces the user's own seasons. */
+  setSeasons(list) {
+    this.seasons = cleanSeasons(list);
+    this._changed({ seasons: true });
+    return true;
+  }
+
+  /**
+   * Takes a saved game out of this data, with its chests and treasures, to move it somewhere else
+   * (desktop app: to another profile). Returns { game, treasures } or null.
+   */
+  takeGame(t) {
+    const g = this.games.find((x) => x.t === Number(t));
+    if (!g) return null;
+    const treasures = this.treasures.filter((x) => x.game === g.t).map((x) => ({ ...x }));
+    if (!this.deleteGame(g.t)) return null;
+    return { game: { ...g }, treasures };
+  }
+
+  /** Puts a game from takeGame() into this data: its chests count for its day and the total, its treasures come along. */
+  putGame(p) {
+    const g0 = p?.game;
+    const n = Math.floor(Number(g0?.n) || 0);
+    if (!g0 || !(Number(g0.t) > 0) || n < 1 || n > MAX) return false;
+    let t = Number(g0.t);
+    while (this.games.some((x) => x.t === t)) t++; // ids stay unique
+    const g = { t, n };
+    if (g0.d > 0 && g0.d < 86400000) g.d = Math.floor(g0.d);
+    const note = cleanNote(g0.note);
+    if (note) g.note = note;
+    const tag = cleanTag(g0.tag);
+    if (tag) g.tag = tag;
+    this.games.push(g);
+    this.games.sort((a, b) => a.t - b.t);
+    if (this.games.length > MAX_GAMES) this.games.splice(0, this.games.length - MAX_GAMES);
+    this._shiftDay(t, n);
+    const ids = TREASURES.map((c) => c.id);
+    for (const x of p.treasures || []) {
+      if (!ids.includes(x?.id) || !(Number(x.t) > 0)) continue;
+      const lim = TREASURES.find((c) => c.id === x.id).items;
+      if (lim && this.treasures.filter((y) => y.id === x.id).length >= lim) continue; // e.g. the token can drop only once
+      this.treasures.push({ t: Number(x.t), id: x.id, chest: Math.max(0, Math.floor(Number(x.chest) || 0)), game: t });
+    }
+    this.treasures.sort((a, b) => a.t - b.t);
+    if (this.treasures.length > MAX_TREASURES) this.treasures.splice(0, this.treasures.length - MAX_TREASURES);
+    this._changed();
+    return true;
+  }
+
   /** Deletes a saved game together with its chests (total and that day go down). */
   deleteGame(t) {
     const i = this.games.findIndex((x) => x.t === Number(t));
@@ -489,6 +633,7 @@ export class Store {
   reset() {
     this.game = 0;
     this.gameStart = 0;
+    this.gameNote = "";
     this.games = [];
     this.total = 0;
     this.days = {};
@@ -533,13 +678,14 @@ export class Store {
       try {
         fn(info);
       } catch (e) {
-        streamDeck.logger.error("listener failed", e);
+        host.log.error("listener failed", e);
       }
     }
   }
 
   _scheduleSave() {
-    if (!this._loaded) return;
+    if (!this._loaded || this.remote) return;
+    this.rev = Math.max(Date.now(), (this.rev || 0) + 1);
     clearTimeout(this._timer);
     this._timer = setTimeout(() => this.flush(), 250);
   }
@@ -551,9 +697,9 @@ export class Store {
     const keys = Object.keys(this.days).sort();
     while (keys.length > 400) delete this.days[keys.shift()];
     try {
-      await streamDeck.settings.setGlobalSettings(this.data());
+      await host.save(this.data());
     } catch (e) {
-      streamDeck.logger.error("save failed", e);
+      host.log.error("save failed", e);
     }
   }
 }

@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { streamDeck } from "@elgato/streamdeck";
+import { host } from "./host.js";
 
 /**
  * Global hotkeys (Windows). Stream Deck has no API for them, so the plugin asks Windows
@@ -73,7 +73,7 @@ export class HotkeyListener {
       this._fn ||= this._load();
     } catch (e) {
       this.status = "error";
-      streamDeck.logger.error("global hotkeys unavailable", e);
+      host.log.error("global hotkeys unavailable", e);
       return;
     }
     const fn = this._fn;
@@ -84,7 +84,7 @@ export class HotkeyListener {
       } catch (e) {
         this.stop();
         this.status = "error";
-        streamDeck.logger.error("global hotkeys stopped", e);
+        host.log.error("global hotkeys stopped", e);
       }
     }, POLL_MS);
     this.status = "active";

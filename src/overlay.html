@@ -142,7 +142,7 @@ function celebrate(c){
   for(var i=0;i<n;i++){var p=document.createElement("i");p.className="conf";p.style.left=Math.random()*100+"vw";p.style.background=cols[i%cols.length];
     p.style.animationDuration=(2.2+Math.random()*2.6)+"s";p.style.animationDelay=(Math.random()*(tok?6:c.rare?2.5:1))+"s";p.style.transform="rotate("+Math.random()*360+"deg)";el.appendChild(p)}
   if(tok)jackpot(el,dur);
-  play(c.head?"fanfare":c.id==="shop"?"token":c.id==="vehicle"||c.id==="gold"?c.id:c.rare?"rare":"drop");
+  play(c.head?"fanfare":c.id==="shop"?"token":c.id==="vehicle"||c.id==="gold"?c.id:c.rare||c.id==="pickaxe"?"rare":"drop");
   clearTimeout(celT);celT=setTimeout(function(){el.className="cel";document.body.classList.remove("shake")},dur+2500);
 }
 function jackpot(el,dur){
