@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.4
+- New **Remove Chest** key: a tap takes one chest off the current game, for a +1 pressed by mistake. It shows the game's count and only alerts on an empty game. With the desktop app running, the chest comes off in the app.
+- Fix: with the desktop app running (1.6.4 or later), the **Game Tag** key now shows the app's tag and a press switches to the next one. Before, it only showed an alert.
+- Fix: the stats page opened with the Stats key while the desktop app runs shows the **Leaderboard** again, with a way back to the stats.
+
 ## 1.6.3
 - The stats page sits in the middle of the window next to the left menu, instead of hugging the left edge on wide screens.
 

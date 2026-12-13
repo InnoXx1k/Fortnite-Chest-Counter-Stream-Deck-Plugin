@@ -129,6 +129,16 @@ ${keyBg}
 </svg>`;
 }
 
+/** Remove chest key: a big −1 and the current game's count, so a wrong +1 can be taken back. */
+export function minusSvg(sub) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+${keyBg}
+<rect x="32" y="54" width="34" height="11" rx="5.5" fill="#f5c542"/>
+<text x="94" y="78" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="58" fill="#ffffff">1</text>
+<text x="72" y="122" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#9aa0cc">${esc(sub)}</text>
+</svg>`;
+}
+
 /** Game timer key: how long the current game runs (m:ss or h:mm:ss) and the chests per minute. */
 export function timerSvg(time, sub, running) {
   const t = esc(time);

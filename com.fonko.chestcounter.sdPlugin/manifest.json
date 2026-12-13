@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
   "Name": "Fortnite Chest Counter",
-  "Version": "1.6.3.0",
+  "Version": "1.6.4.0",
   "Author": "Fonko",
   "UUID": "com.fonko.chestcounter",
   "Description": "Chest counter and treasure log for Stream Deck. Windows only. Unofficial fan project, not affiliated with Epic Games, Inc.",
@@ -35,6 +35,21 @@
       "States": [
         {
           "Image": "imgs/actions/counter/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "Remove Chest",
+      "UUID": "com.fonko.chestcounter.minus",
+      "Icon": "imgs/actions/minus/icon",
+      "Tooltip": "Press to take one chest off the current game, for a +1 pressed by mistake.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/minus/key",
           "ShowTitle": false
         }
       ]

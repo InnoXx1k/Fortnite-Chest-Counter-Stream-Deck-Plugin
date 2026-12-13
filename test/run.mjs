@@ -387,6 +387,17 @@ try {
   await addOne();
   m = await waitFor((m) => m.event === "setImage" && m.context === "CTXM" && />0:0[1-9]</.test(dec(m.payload.image)), 4000, "timer ticking");
   ok("game timer key ticks once the game has a chest");
+  const A_MINUS = "com.fonko.chestcounter.minus";
+  appear("CTXR", A_MINUS);
+  let g7 = (await st7()).game;
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXR" && dec(m.payload.image).includes(`: ${g7}<`), 3000, "minus key image");
+  send({ event: "keyDown", action: A_MINUS, context: "CTXR", device: "DEV1", payload: kp });
+  m = await waitFor((m) => m.event === "setImage" && m.context === "CTXR" && dec(m.payload.image).includes(`: ${g7 - 1}<`), 3000, "minus key -1");
+  s7 = await st7(); assert.equal(s7.game, g7 - 1); ok("remove chest key takes one chest off the game");
+  while ((await st7()).game > 0) { send({ event: "keyDown", action: A_MINUS, context: "CTXR", device: "DEV1", payload: kp }); await new Promise((r) => setTimeout(r, 150)); }
+  send({ event: "keyDown", action: A_MINUS, context: "CTXR", device: "DEV1", payload: kp });
+  await waitFor((m) => m.event === "showAlert" && m.context === "CTXR", 3000, "minus alert on empty game");
+  assert.equal((await st7()).game, 0); ok("remove chest key on an empty game -> alert");
   assert.equal((await S({ cmd: "discord", url: "https://example.com/x" })).status, 400);
   assert.equal((await S({ cmd: "discord", url: "https://discord.com/api/webhooks/123/abc_DEF" })).status, 204);
   assert.equal((await st7()).discord, true);

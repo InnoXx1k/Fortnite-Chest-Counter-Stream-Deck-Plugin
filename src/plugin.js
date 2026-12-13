@@ -2,7 +2,7 @@ import streamDeck, { SingletonAction } from "@elgato/streamdeck";
 import { setHost } from "./host.js";
 import { Deck } from "./deck.js";
 import { Extras } from "./extras.js";
-import { svgDataUrl, tagSvg, timerSvg } from "./image.js";
+import { svgDataUrl, tagSvg, timerSvg, minusSvg } from "./image.js";
 
 // Stream Deck side of the plugin: the shared logic lives in deck.js, this file only connects it
 // to real Stream Deck keys, their settings and the property inspector.
@@ -12,6 +12,7 @@ const UUID_STATS = "com.fonko.chestcounter.stats";
 const UUID_TREASURE = "com.fonko.chestcounter.treasure";
 const UUID_TAG = "com.fonko.chestcounter.tag";
 const UUID_TIMER = "com.fonko.chestcounter.timer";
+const UUID_MINUS = "com.fonko.chestcounter.minus";
 
 // the shared code keeps its data in Stream Deck's global settings and logs to the plugin log
 setHost({
@@ -37,8 +38,22 @@ setHost(extras.hooks());
 // ---- tag key: shows the tag the next saved game gets, a press picks the next one ----
 
 const tagImg = new Map(); // action id -> what it shows
+// while the desktop app keeps the data, the key shows and switches the app's tag ({ active, list })
+let appTags = null, appTagsBusy = false, appTagsAgain = false;
+function tagName() {
+  if (deck.sync) return appTags?.list.find((t) => t.id === appTags.active)?.name || "";
+  return extras.tagName;
+}
+async function refreshAppTags() {
+  if (!deck.sync || ![...tagAction.actions].length) { appTags = null; return paintTags(); }
+  if (appTagsBusy) { appTagsAgain = true; return; }
+  appTagsBusy = true;
+  try { appTags = (await deck.sync.tags()) || appTags; } catch {} finally { appTagsBusy = false; }
+  await paintTags();
+  if (appTagsAgain) { appTagsAgain = false; await refreshAppTags(); }
+}
 async function paintTag(action) {
-  const img = svgDataUrl(tagSvg(extras.tagName, deck.isCs() ? "další ▸" : "next ▸"));
+  const img = svgDataUrl(tagSvg(tagName(), deck.isCs() ? "další ▸" : "next ▸"));
   if (tagImg.get(action.id) === img) return;
   tagImg.set(action.id, img);
   await action.setImage(img);
@@ -46,7 +61,11 @@ async function paintTag(action) {
 async function paintTags() {
   for (const a of tagAction.actions) if (a.isKey()) await paintTag(a).catch(() => {});
 }
-deck.store.onChange((info) => { if (info.lang) paintTags(); });
+deck.store.onChange((info) => {
+  // the app's data came in (its tag may have changed there too), or the plugin keeps the data again
+  if (deck.sync) { if (info.remote || info.lang) refreshAppTags(); }
+  else { appTags = null; paintTags(); }
+});
 
 class TagAction extends SingletonAction {
   manifestId = UUID_TAG;
@@ -54,6 +73,7 @@ class TagAction extends SingletonAction {
   async onWillAppear(ev) {
     tagImg.delete(ev.action.id);
     if (ev.action.isKey()) await paintTag(ev.action);
+    if (deck.sync) refreshAppTags();
   }
 
   async onWillDisappear(ev) {
@@ -61,9 +81,11 @@ class TagAction extends SingletonAction {
   }
 
   async onKeyDown(ev) {
-    // while the desktop app keeps the data, its own tag is used: pick it in the app
-    if (deck.sync) await ev.action.showAlert();
-    else extras.nextTag();
+    // while the desktop app keeps the data, the app's tag is switched (an app before 1.6.4 can't: alert)
+    if (deck.sync) {
+      if (await deck.sync.nextTag()) await refreshAppTags();
+      else await ev.action.showAlert();
+    } else extras.nextTag();
   }
 }
 
@@ -103,6 +125,39 @@ class TimerAction extends SingletonAction {
       clearInterval(timerTick);
       timerTick = null;
     }
+  }
+}
+
+// ---- remove chest key: −1 in the current game (with the desktop app running, in the app) ----
+
+const minusImg = new Map();
+async function paintMinus() {
+  const cs = deck.isCs(), n = deck.store.game;
+  const img = svgDataUrl(minusSvg(cs ? `ve hře: ${n}` : `this game: ${n}`));
+  for (const a of minusAction.actions) {
+    if (!a.isKey() || minusImg.get(a.id) === img) continue;
+    minusImg.set(a.id, img);
+    await a.setImage(img).catch(() => {});
+  }
+}
+deck.store.onChange(() => paintMinus());
+
+class MinusAction extends SingletonAction {
+  manifestId = UUID_MINUS;
+
+  async onWillAppear(ev) {
+    minusImg.delete(ev.action.id);
+    await paintMinus();
+  }
+
+  async onWillDisappear(ev) {
+    minusImg.delete(ev.action.id);
+  }
+
+  async onKeyDown(ev) {
+    // an empty game can't lose a chest
+    if (deck.store.game <= 0) await ev.action.showAlert();
+    else deck.store.add(-1);
   }
 }
 
@@ -182,11 +237,13 @@ const counterAction = new CounterAction();
 const treasureAction = new TreasureAction();
 const tagAction = new TagAction();
 const timerAction = new TimerAction();
+const minusAction = new MinusAction();
 streamDeck.actions.registerAction(counterAction);
 streamDeck.actions.registerAction(treasureAction);
 streamDeck.actions.registerAction(new StatsAction());
 streamDeck.actions.registerAction(tagAction);
 streamDeck.actions.registerAction(timerAction);
+streamDeck.actions.registerAction(minusAction);
 
 async function main() {
   await streamDeck.connect();

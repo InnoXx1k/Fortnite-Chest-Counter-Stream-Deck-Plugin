@@ -855,6 +855,7 @@ $("sumDc").onclick=function(){
     .then(function(){setTimeout(function(){b.disabled=false;b.textContent=T.dc},2500)});
 };
 /* ---------- Settings tab + friends' leaderboard (Stream Deck plugin; the app has its own panel) ---------- */
+var IN_APP=/\bElectron\//.test(navigator.userAgent); // the desktop app's own window
 txt("tb-settings",T.settings);txt("tb-friends",T.friends);
 $("tb-friends").onclick=function(){location.href="/friends"};
 function setting(p){if(demo)return Promise.resolve(false);return fetch("/api/settings",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(p)}).then(function(r){return r.ok},function(){return false})}
@@ -886,8 +887,9 @@ $("stBakNow").onclick=function(){setting({cmd:"backupNow"}).then(function(ok){fl
 var stKey="";
 function renderSettings(s){
   var S=s.settings;
-  // plugin only (the app has these in its side panel)
-  $("tb-settings").style.display=S?"":"none";$("tb-friends").style.display=S&&s.friends?"":"none";
+  // Settings: plugin only (the app has them in its side panel). Leaderboard: also in a browser on the app's
+  // page (Stream Deck Stats key while the app runs), but not in the app's own window, which has its own button
+  $("tb-settings").style.display=S?"":"none";$("tb-friends").style.display=s.friends&&(S||!IN_APP)?"":"none";
   if(!S)return;
   var now=S.tags.filter(function(t){return t.id===S.tag})[0];
   set($("stTagNow"),T.stTagNow.replace("{t}",now?now.name:""));
