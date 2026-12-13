@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.6.2
+- Fix: with the desktop app running, the stats page (Stats key or browser) is now in the app's look too. Before, it showed the old design because the app served the page and only styled its own window.
+- Fix: the Leaderboard and Settings menu items no longer show on pages where they don't work.
 - The friends leaderboard links to the privacy policy. PRIVACY.md now has the GDPR details for the leaderboards (controller, legal basis, Google as processor, retention, your rights, complaints) and LEGAL.md has the disclaimer from Epic's Fan Content Policy.
 
 ## 1.6.1
