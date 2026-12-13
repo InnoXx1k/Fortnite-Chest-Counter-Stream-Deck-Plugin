@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.log
+com.fonko.chestcounter.sdPlugin/bin/plugin.js
+com.fonko.chestcounter.sdPlugin/bin/koffi/
