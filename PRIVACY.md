@@ -1,6 +1,6 @@
 # Privacy Policy
 
-*Fortnite Chest Counter for Stream Deck. Last updated: December 13, 2026 (added Discord, daily backups and friends' leaderboards, version 1.6.1).*
+*Fortnite Chest Counter for Stream Deck. Last updated: December 13, 2026 (GDPR details for friends' leaderboards).*
 
 Short version: the plugin collects nothing. Your data stays on your computer, and nothing is sent to the developer or to anyone else. The only network connections are Twitch, Discord and friends' leaderboards, and only if you turn them on yourself.
 
@@ -64,6 +64,20 @@ How it works:
 
 Google's privacy terms for Firebase apply to the storage (<https://firebase.google.com/support/privacy>).
 
+## Your rights under the GDPR (friends' leaderboards)
+
+Everything except the friends' leaderboards stays on your computer, so the developer never receives it. For the leaderboards, this is the information required by the EU General Data Protection Regulation (GDPR):
+
+- **Controller:** the developer, InnoXx1k, a private individual in the Czech Republic. Contact: **innoxgamescz@gmail.com**.
+- **What and why:** your nickname, the totals listed above, the random id of your anonymous account and the groups you are in, used only to show the leaderboards of your groups. When the app or plugin connects, Google also sees your IP address, as with any internet connection.
+- **Legal basis:** Art. 6(1)(b) GDPR: the data is needed to provide the leaderboard you chose to join. Nothing is shared until you join a group, and you don't have to: without it, you just can't use the leaderboards.
+- **Who receives it:** the members of your groups (nickname and numbers), and Google as the developer's processor (Firebase, under Google's Data Processing and Security Terms for Firebase).
+- **Outside the EU:** the leaderboard data is stored in the EU (`eur3`), but Google may process data in other countries, and Firebase Authentication runs in data centres in the USA. Google is certified under the EU-U.S. Data Privacy Framework.
+- **How long:** your numbers stay in a group until you leave it, turn sharing off or the group's creator removes you. The anonymous account stays until you ask for it to be deleted. According to Google, Firebase Authentication keeps IP address logs for a few weeks.
+- **Your rights:** you can ask for access to your data, correction, deletion, restriction, a copy (portability) or object to the processing. Email the address above and you get an answer within one month. You can change your nickname and delete your numbers yourself in the app.
+- **Complaints:** you can complain to the Czech data protection authority, Úřad pro ochranu osobních údajů (<https://uoou.gov.cz>), or to the authority where you live.
+- There is no automated decision-making or profiling.
+
 ## Desktop app
 
 When the Fortnite Chest Counter desktop app runs too, the two talk to each other over the same local server (127.0.0.1 only): the plugin hands its data to the app and its key presses go to the app. Nothing leaves your computer.
@@ -83,7 +97,7 @@ Backups, Excel and CSV exports are files you save yourself (or, with daily backu
 
 ## Children
 
-The plugin collects no personal data from anyone, including children. Leaderboards share only a nickname of your choice and totals, and only with people who have your group's code.
+Apart from the optional leaderboards, the plugin collects no personal data from anyone, including children. Leaderboards share only a nickname of your choice and totals, and only with people who have your group's code.
 
 ## Changes
 
