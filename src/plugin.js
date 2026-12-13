@@ -37,8 +37,22 @@ setHost(extras.hooks());
 // ---- tag key: shows the tag the next saved game gets, a press picks the next one ----
 
 const tagImg = new Map(); // action id -> what it shows
+// while the desktop app keeps the data, the key shows and switches the app's tag ({ active, list })
+let appTags = null, appTagsBusy = false, appTagsAgain = false;
+function tagName() {
+  if (deck.sync) return appTags?.list.find((t) => t.id === appTags.active)?.name || "";
+  return extras.tagName;
+}
+async function refreshAppTags() {
+  if (!deck.sync || ![...tagAction.actions].length) { appTags = null; return paintTags(); }
+  if (appTagsBusy) { appTagsAgain = true; return; }
+  appTagsBusy = true;
+  try { appTags = (await deck.sync.tags()) || appTags; } catch {} finally { appTagsBusy = false; }
+  await paintTags();
+  if (appTagsAgain) { appTagsAgain = false; await refreshAppTags(); }
+}
 async function paintTag(action) {
-  const img = svgDataUrl(tagSvg(extras.tagName, deck.isCs() ? "další ▸" : "next ▸"));
+  const img = svgDataUrl(tagSvg(tagName(), deck.isCs() ? "další ▸" : "next ▸"));
   if (tagImg.get(action.id) === img) return;
   tagImg.set(action.id, img);
   await action.setImage(img);
@@ -46,7 +60,11 @@ async function paintTag(action) {
 async function paintTags() {
   for (const a of tagAction.actions) if (a.isKey()) await paintTag(a).catch(() => {});
 }
-deck.store.onChange((info) => { if (info.lang) paintTags(); });
+deck.store.onChange((info) => {
+  // the app's data came in (its tag may have changed there too), or the plugin keeps the data again
+  if (deck.sync) { if (info.remote || info.lang) refreshAppTags(); }
+  else { appTags = null; paintTags(); }
+});
 
 class TagAction extends SingletonAction {
   manifestId = UUID_TAG;
@@ -54,6 +72,7 @@ class TagAction extends SingletonAction {
   async onWillAppear(ev) {
     tagImg.delete(ev.action.id);
     if (ev.action.isKey()) await paintTag(ev.action);
+    if (deck.sync) refreshAppTags();
   }
 
   async onWillDisappear(ev) {
@@ -61,9 +80,11 @@ class TagAction extends SingletonAction {
   }
 
   async onKeyDown(ev) {
-    // while the desktop app keeps the data, its own tag is used: pick it in the app
-    if (deck.sync) await ev.action.showAlert();
-    else extras.nextTag();
+    // while the desktop app keeps the data, the app's tag is switched (an app before 1.6.4 can't: alert)
+    if (deck.sync) {
+      if (await deck.sync.nextTag()) await refreshAppTags();
+      else await ev.action.showAlert();
+    } else extras.nextTag();
   }
 }
 

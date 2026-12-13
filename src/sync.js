@@ -92,6 +92,25 @@ export class SyncClient {
     }, 60);
   }
 
+  /** GET from the app, parsed JSON (null when it fails). */
+  async get(path) {
+    const r = await request(this.port, "GET", path);
+    if (!r || r.status !== 200) return null;
+    try { return JSON.parse(r.body); } catch { return null; }
+  }
+
+  /** The app's tags: { active, list: [{ id, name }] } (null when it has none or is gone). */
+  async tags() {
+    const s = await this.get("/api/state");
+    const p = s && s.profiles;
+    return p && Array.isArray(p.list) ? { active: String(p.active || ""), list: p.list } : null;
+  }
+
+  /** Game Tag key while the app keeps the data: the app picks its next tag. False on an app before 1.6.4. */
+  nextTag() {
+    return this.post("/api/tag", { cmd: "next" });
+  }
+
   // ---- what the store forwards to the app ----
   post(path, body) {
     return request(this.port, "POST", path, body).then((r) => !!r && r.status >= 200 && r.status < 300);

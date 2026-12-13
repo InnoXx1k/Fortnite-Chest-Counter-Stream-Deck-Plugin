@@ -64,6 +64,16 @@ plug.send({ cmd: "end" });
 await sleep(400);
 a = await app.state();
 assert.equal(a.games, 2, "saving the game from the plugin saves it in the app");
+// 2b) the Game Tag key switches the app's tag (after the last one, the first again)
+plug.send({ cmd: "nextTag" });
+r = await plug.next("nextTag");
+assert.equal(r.ok, true, "the app took the tag");
+assert.equal(r.tags.active, "duo");
+assert.deepEqual(r.tags.list.map((t) => t.name), ["Solo", "Duo", "Squad"]);
+plug.send({ cmd: "nextTag" }); await plug.next("nextTag");
+plug.send({ cmd: "nextTag" });
+r = await plug.next("nextTag");
+assert.equal(r.tags.active, "solo", "wraps around");
 const before = JSON.stringify(JSON.parse(fs.readFileSync(plug.file, "utf8")).games);
 // 3) the app quits: the plugin takes the port back, with the app's data as its own
 await app.quit();
@@ -83,7 +93,7 @@ assert.equal(pd.syncBase, pd.rev, "plugin's copy comes from the app's data");
 plug.send({ cmd: "add", delta: 1 });
 plug.send({ cmd: "flush" });
 await sleep(400);
-const app2 = peer("app", null, { LINK_TAKE: "1" });
+const app2 = peer("app", null, { LINK_TAKE: "1", NO_TAG_API: "1" });
 await app2.next("ready");
 await sleep(800);
 a = await app2.state(); b = await plug.state();
@@ -100,6 +110,11 @@ plug2.send({ cmd: "add", delta: 1 });
 await sleep(400);
 a = await app2.state();
 assert.equal(a.total, 15);
+// 6) an app before 1.6.4 has no tag API: the key only alerts, nothing breaks
+plug2.send({ cmd: "nextTag" });
+r = await plug2.next("nextTag");
+assert.equal(r.ok, false, "an old app refuses, so the key alerts");
+assert.equal(r.tags.active, "solo", "its tag is still shown");
 await plug2.quit();
 await app2.quit();
 fs.rmSync(dir, { recursive: true, force: true });

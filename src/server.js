@@ -258,7 +258,7 @@ export class StatsServer {
       res.write(`retry: 2000\ndata: ${JSON.stringify(this.payload())}\n\n`);
       this.clients.add(res);
       req.on("close", () => this.clients.delete(res));
-    } else if (req.method === "POST" && (url === "/api/add" || url === "/api/treasure" || url === "/api/game" || url === "/api/import" || url === "/api/twitch" || url === "/api/lang" || url === "/api/seasons" || url === "/api/discord" || url === "/api/settings" || url === "/api/friends")) {
+    } else if (req.method === "POST" && (url === "/api/add" || url === "/api/treasure" || url === "/api/game" || url === "/api/import" || url === "/api/twitch" || url === "/api/lang" || url === "/api/seasons" || url === "/api/discord" || url === "/api/settings" || url === "/api/friends" || url === "/api/tag")) {
       const origin = req.headers.origin;
       if (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) {
         res.writeHead(403).end("forbidden");
@@ -285,6 +285,11 @@ export class StatsServer {
         if (url === "/api/settings") {
           if (!host.setting) { res.writeHead(400).end(); return; }
           Promise.resolve(host.setting(p)).then((r) => res.writeHead(r ? 204 : 400).end(), (e) => { host.log.warn("setting", e); res.writeHead(400).end(); });
+          return;
+        }
+        if (url === "/api/tag") {
+          if (!host.setTag) { res.writeHead(400).end(); return; }
+          Promise.resolve(host.setTag(p)).then((r) => res.writeHead(r ? 204 : 400).end(), (e) => { host.log.warn("tag", e); res.writeHead(400).end(); });
           return;
         }
         if (url === "/api/friends") {

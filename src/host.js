@@ -17,6 +17,8 @@ export const host = {
   // Optional, only the desktop app has these (the stats page hides what is missing):
   /** -> { active, list: [{ id, name }] } profiles (solo / duo / squad / other accounts) */
   profiles: null,
+  /** ({ cmd: "next" } | { id }) -> boolean picks the tag the next saved game gets (the plugin's Game Tag key while the app keeps the data) */
+  setTag: null,
   /** (t, profileId) -> Promise<boolean> moves a saved game to another profile */
   moveGame: null,
   /** -> { soundId: version } effects the user replaced with their own file */
@@ -42,5 +44,5 @@ export function setHost(h) {
   if (h.load) host.load = h.load;
   if (h.save) host.save = h.save;
   if (h.role === "app" || h.role === "plugin") host.role = h.role;
-  for (const k of ["profiles", "moveGame", "customSounds", "soundFile", "discordReady", "discord", "statsCss", "settings", "setting", "friends", "onLink"]) if (typeof h[k] === "function") host[k] = h[k];
+  for (const k of ["profiles", "setTag", "moveGame", "customSounds", "soundFile", "discordReady", "discord", "statsCss", "settings", "setting", "friends", "onLink"]) if (typeof h[k] === "function") host[k] = h[k];
 }

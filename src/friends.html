@@ -266,7 +266,8 @@ $("off").addEventListener("click",function(){arm(this,T.off,function(){send({cmd
 
 function got(s){
   S=s;
-  $("toStats").style.display=s.back?"":"none";
+  // a way back to the stats in a browser; the app's own leaderboard window is a window of its own
+  $("toStats").style.display=s.back||!/\bElectron\//.test(navigator.userAgent)?"":"none";
   if(s.theme){var r=document.documentElement.style;r.setProperty("--bg",s.theme.bg);r.setProperty("--card",s.theme.card);r.setProperty("--line",s.theme.line);r.setProperty("--txt",s.theme.txt);r.setProperty("--mut",s.theme.mut);r.setProperty("--acc",s.theme.acc);r.setProperty("--accTxt",s.theme.accTxt||"#1a1a1a");if(s.theme.field)r.setProperty("--field",s.theme.field);document.documentElement.style.colorScheme=s.theme.light?"light":"dark"}
   var l=s.lang==="en"?"en":"cs";if(l!==lang||!texts.done){lang=l;T=D[lang];document.documentElement.lang=lang;texts.done=true;texts()}
   render();
