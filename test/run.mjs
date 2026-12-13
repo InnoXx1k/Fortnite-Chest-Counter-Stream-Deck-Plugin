@@ -355,7 +355,7 @@ try {
   sq = JSON.parse((await req("GET", "/api/state")).body);
   assert.equal(msCount(), ms1 + 1, "milestone fires again after the game was deleted"); ok("deleting a game rolls milestones back");
 
-  // ---- 1.7: Settings tab, tag key, game timer key, own sounds, backups ----
+  // ---- 1.6.1: Settings tab, tag key, game timer key, own sounds, backups ----
   const S = (p) => req("POST", "/api/settings", { headers: { "content-type": "application/json" }, body: JSON.stringify(p) });
   const st7 = () => req("GET", "/api/state").then((x) => JSON.parse(x.body));
   let s7 = await st7();
