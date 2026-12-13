@@ -52,6 +52,10 @@ All your data stays on your computer. See [PRIVACY.md](PRIVACY.md).
 - The key shows your count. Its look changes with your level: wood, then gold from level 5, then diamond from level 10.
 - In the key settings (Property Inspector) you can set keyboard hotkeys for +1 and −1, open the stats page, reset, and switch the language.
 
+### Remove Chest
+- **Tap** takes one chest off the current game, for a +1 pressed by mistake.
+- The key shows the current game's count. On an empty game it only shows an alert.
+
 ### Treasure Drop
 - In the key settings, pick which treasure this key logs (for example a pickaxe, jam track or loading screen).
 - **Tap** logs a drop. **Hold** undoes the last drop.
@@ -63,7 +67,7 @@ All your data stays on your computer. See [PRIVACY.md](PRIVACY.md).
 
 ### Game Tag
 - Shows the tag the next saved game gets (Solo, Duo, Trio, Squad or your own).
-- **Tap** picks the next tag. Edit the tags on the stats page under **Settings**.
+- **Tap** picks the next tag. Edit the tags on the stats page under **Settings**. While the desktop app runs, the key shows and switches the app's tag.
 
 ### Game Timer
 - Shows how long the current game runs (from its first chest) and your chests per minute.

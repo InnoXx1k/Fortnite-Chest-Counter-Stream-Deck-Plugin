@@ -40,6 +40,21 @@
       ]
     },
     {
+      "Name": "Remove Chest",
+      "UUID": "com.fonko.chestcounter.minus",
+      "Icon": "imgs/actions/minus/icon",
+      "Tooltip": "Press to take one chest off the current game, for a +1 pressed by mistake.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/actions/minus/key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
       "Name": "Treasure Drop",
       "UUID": "com.fonko.chestcounter.treasure",
       "Icon": "imgs/actions/treasure/icon",
